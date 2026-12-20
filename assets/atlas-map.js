@@ -16,8 +16,7 @@ const wmts = (service, layer, format) => service + '?SERVICE=WMTS&REQUEST=GetTil
   '&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=' + format;
 const providers = {
   pnoa: {name: 'Foto aérea PNOA', url: wmts('https://www.ign.es/wmts/pnoa-ma', 'OI.OrthoimageCoverage', 'image/jpeg'), credit: ignCredit + ' · PNOA', labels: true},
-  topo: {name: 'Mapa topográfico IGN', url: wmts('https://www.ign.es/wmts/mapa-raster', 'MTN', 'image/jpeg'), credit: ignCredit, labels: false},
-  relief: {name: 'Relieve sombreado IGN', url: wmts('https://servicios.idee.es/wmts/mdt', 'Relieve', 'image/jpeg'), credit: ignCredit, labels: true}
+  topo: {name: 'Mapa topográfico IGN', url: wmts('https://www.ign.es/wmts/mapa-raster', 'MTN', 'image/jpeg'), credit: ignCredit, labels: false}
 };
 const labelsLayer = L.tileLayer(wmts('https://www.ign.es/wmts/ign-base', 'IGNBaseOrto', 'image/png'), {
   pane: 'placeLabels', attribution: ignCredit, maxNativeZoom: 20, maxZoom: 20
@@ -25,6 +24,10 @@ const labelsLayer = L.tileLayer(wmts('https://www.ign.es/wmts/ign-base', 'IGNBas
 let r = null, i = 0, timer = null, baseLayer = null, activeBackground = null;
 let levelGroups = [], loadTimer = null, health = {loaded: 0, errors: 0};
 const isHistorical = value => value === 'low' || value === 'selected';
+const observed = owner => owner.kind === 'observaciones';
+const mapBase = () => DATA.find(owner => owner.id === r.mapBaseId) || r;
+const photoLabel = (owner, item) => observed(owner) ? item.date + (item.waterPixels === 0 ? ' · sin agua detectada' : ' · superficie observada') : item.label + ' % · ' + item.date;
+const contourPreferences = new Map();
 function boundsOf(bbox) {
   const [west, south, east, north] = bbox;
   return L.latLngBounds([south, west], [north, east]);
@@ -38,7 +41,7 @@ function contourLatLng(point, bbox) {
     west + point[0] * (east - west)];
 }
 function reset() {
-  if (r) atlasMap.fitBounds(boundsOf(r.items[0].bbox), {animate: false, padding: [0, 0]});
+  if (r) atlasMap.fitBounds(boundsOf(mapBase().items[0].bbox), {animate: false, padding: [0, 0]});
 }
 function stopPlayback() {
   if (timer) clearInterval(timer);
@@ -48,9 +51,9 @@ function show(n) {
   i = Number(n);
   const o = r.items[i];
   $('slider').value = i;
-  $('title').textContent = o.label + ' % · ' + o.date;
-  $('detail').textContent = 'Llenado del ' + o.hydroDate + ' · desfase ' + o.offset +
-    ' días · nubosidad de escena ' + o.cloud.toFixed(1) + ' %';
+  $('title').textContent = photoLabel(r, o);
+  $('detail').textContent = observed(r) ? 'Sin dato confirmado de volumen o porcentaje de llenado · nubosidad de escena ' + o.cloud.toFixed(1) + ' %' :
+    'Llenado del ' + o.hydroDate + ' · desfase ' + o.offset + ' días · nubosidad de escena ' + o.cloud.toFixed(1) + ' %';
   $('photo').src = o.src;
   $('position').textContent = (i + 1) + ' / ' + r.items.length;
   if (isHistorical($('background').value)) back(true);
@@ -58,7 +61,7 @@ function show(n) {
 function loadStatus() {
   if (isHistorical(activeBackground)) return;
   const failed = health.errors > 0;
-  $('mapmessage').hidden = !failed && health.loaded > 0;
+  $('mapmessage').hidden = !failed;
   $('mapmessageText').textContent = failed ?
     (health.loaded ? 'Algunas partes del fondo no han cargado. Puedes reintentar o volver a las fotografías.' :
       'No se ha podido cargar el fondo del IGN. Comprueba la conexión o vuelve a las fotografías guardadas.') :
@@ -81,14 +84,16 @@ function back(force = false) {
   activeBackground = value;
   health = {loaded: 0, errors: 0};
   if (isHistorical(value)) {
-    const o = r.items[value === 'selected' ? i : 0];
+    const owner = value === 'selected' ? r : mapBase();
+    const o = owner.items[value === 'selected' ? i : 0];
     baseLayer = L.imageOverlay(o.src, boundsOf(o.bbox), {
       attribution: '© Unión Europea / <a href="https://browser.dataspace.copernicus.eu/" target="_blank" rel="noopener">Copernicus Sentinel</a>',
-      alt: r.name + ' · ' + o.date, className: 'historic-image'
+      alt: owner.name + ' · ' + o.date, className: 'historic-image'
     }).addTo(atlasMap);
     atlasMap.setMaxBounds(boundsOf(o.bbox).pad(0.5));
     $('mapmessage').hidden = true;
-    $('mapinfo').textContent = 'Fotografía del ' + o.date + ' · ' + o.label + ' % de llenado aproximado. Disponible sin conexión.';
+    $('mapinfo').textContent = owner.name + ' · Fotografía del ' + o.date + ' · ' +
+      (observed(owner) ? (o.waterPixels === 0 ? 'sin agua detectada; sin dato de volumen.' : 'superficie observada, sin porcentaje de volumen.') : o.label + ' % de llenado aproximado.') + ' Disponible sin conexión.';
   } else {
     atlasMap.setMaxBounds(null);
     const provider = providers[value];
@@ -113,10 +118,55 @@ function back(force = false) {
 function refreshContours() {
   const enabled = $('allContours').checked;
   const opacity = Number($('contourOpacity').value) / 100;
-  for (const {group, input} of levelGroups) {
+  for (const {group, input, ownerToggle} of levelGroups) {
     group.eachLayer(line => line.setStyle({opacity}));
-    if (enabled && input.checked) group.addTo(atlasMap);
+    if (enabled && input.checked && (!ownerToggle || ownerToggle.checked)) group.addTo(atlasMap);
     else atlasMap.removeLayer(group);
+  }
+}
+function buildContourLegend() {
+  const owners = (r.mapReservoirs || [r.id]).map(id => DATA.find(owner => owner.id === id));
+  $('scale').hidden = owners.length > 1;
+  const scaleLabels = $('scale').querySelectorAll('span');
+  scaleLabels[0].textContent = observed(r) ? 'Menor superficie observada' : '0 % · Menor llenado';
+  scaleLabels[1].textContent = observed(r) ? 'Mayor superficie observada' : '100 % · Mayor llenado';
+  for (const owner of owners) {
+    let container = $('legend'), ownerToggle = null;
+    if (owners.length > 1) {
+      const section = document.createElement('fieldset'), heading = document.createElement('legend');
+      section.className = 'legend-section'; section.dataset.owner = owner.id;
+      ownerToggle = document.createElement('input'); ownerToggle.type = 'checkbox'; ownerToggle.className = 'owner-toggle';
+      ownerToggle.checked = contourPreferences.get(owner.id) !== false;
+      const title = document.createElement('label'); title.append(ownerToggle, document.createTextNode(owner.name + (observed(owner) ? ' · fechas, sin % de volumen' : ' · % de llenado')));
+      heading.append(title); section.append(heading);
+      const scale = document.createElement('div'); scale.className = 'legend-scale';
+      const gradient = document.createElement('div'); gradient.className = 'legend-gradient';
+      const caption = document.createElement('div'); caption.className = 'legend-scale-caption';
+      const low = document.createElement('span'), high = document.createElement('span');
+      low.textContent = observed(owner) ? 'Menor superficie observada' : '0 %';
+      high.textContent = observed(owner) ? 'Mayor superficie observada' : '100 %';
+      caption.append(low, high); scale.append(gradient, caption); section.append(scale);
+      container = document.createElement('div'); container.className = 'legend-items'; section.append(container); $('legend').append(section);
+      ownerToggle.onchange = () => {contourPreferences.set(owner.id, ownerToggle.checked); refreshContours();};
+    }
+    for (const o of owner.items) {
+      if (!o.contour) continue;
+      const group = L.layerGroup();
+      for (const line of o.contour.lines) {
+        L.polyline(line.map(point => contourLatLng(point, o.contour.bbox || o.bbox)), {
+          color: o.color, weight: 2, opacity: 1, interactive: false,
+          smoothFactor: 0, className: 'level-line'
+        }).addTo(group);
+      }
+      const key = owner.id + '/' + o.date;
+      const empty = observed(owner) && o.waterPixels === 0;
+      const label = document.createElement('label'), input = document.createElement('input'), swatch = document.createElement('span');
+      input.type = 'checkbox'; input.checked = !empty && contourPreferences.get(key) !== false; input.disabled = empty; input.style.accentColor = o.color;
+      input.onchange = () => {contourPreferences.set(key, input.checked); refreshContours();};
+      swatch.className = 'level-swatch'; swatch.style.background = empty ? '#b2bcc0' : o.color;
+      label.append(input, swatch, document.createTextNode(observed(owner) ? o.date + (empty ? ' · sin agua detectada' : '') : o.label + ' %')); container.append(label);
+      levelGroups.push({group, input, ownerToggle, ownerId: owner.id, date: o.date});
+    }
   }
 }
 function choose(n) {
@@ -129,35 +179,25 @@ function choose(n) {
   $('nameSource').hidden = !r.nameSource;
   if (r.nameSource) $('nameSource').href = r.nameSource;
   $('slider').max = r.items.length - 1;
+  $('slider').setAttribute('aria-label', observed(r) ? 'Observaciones por superficie de agua' : 'Nivel de llenado');
+  $('photoOrder').textContent = observed(r) ? 'Fotografías ordenadas por superficie de agua detectada en las fechas revisadas. No equivale al volumen almacenado.' : 'Fotografías ordenadas por llenado; cada una conserva su fecha real. No se interpolan niveles.';
   $('legend').replaceChildren(); $('print').replaceChildren();
   const summary = document.createElement('article'), heading = document.createElement('h2'), overview = document.createElement('img');
   heading.textContent = r.name + ' · Superposición de contornos provisionales';
-  overview.src = r.overview; summary.append(heading, overview); $('print').append(summary);
+  overview.src = r.overview; overview.loading = 'lazy'; summary.append(heading, overview); $('print').append(summary);
   for (const o of r.items) {
     const article = document.createElement('article'), h = document.createElement('h2'), p = document.createElement('p'), image = document.createElement('img');
-    h.textContent = r.name + ' · ' + o.label + ' % · ' + o.date;
-    p.textContent = 'Dato semanal ' + o.hydroDate + '. Desfase ' + o.offset + ' días. Serie provisional.';
-    image.src = o.src; article.append(h, p, image); $('print').append(article);
-    if (!o.contour) continue;
-    const group = L.layerGroup();
-    for (const line of o.contour.lines) {
-      L.polyline(line.map(point => contourLatLng(point, o.contour.bbox || o.bbox)), {
-        color: o.color, weight: 2, opacity: 1, interactive: false,
-        smoothFactor: 0, className: 'level-line'
-      }).addTo(group);
-    }
-    const label = document.createElement('label'), input = document.createElement('input'), swatch = document.createElement('span');
-    input.type = 'checkbox'; input.checked = true; input.style.accentColor = o.color;
-    input.onchange = refreshContours;
-    swatch.className = 'level-swatch'; swatch.style.background = o.color;
-    label.append(input, swatch, document.createTextNode(o.label + ' %')); $('legend').append(label);
-    levelGroups.push({group, input});
+    h.textContent = r.name + ' · ' + photoLabel(r, o);
+    p.textContent = observed(r) ? 'Observación satelital por fecha. Sin porcentaje de volumen confirmado.' : 'Dato semanal ' + o.hydroDate + '. Desfase ' + o.offset + ' días. Serie provisional.';
+    image.src = o.src; image.loading = 'lazy'; article.append(h, p, image); $('print').append(article);
   }
+  buildContourLegend();
   $('mapstatus').textContent = (levelGroups.length ? 'Contornos automáticos provisionales: revisar sombras, vegetación y zonas estrechas.' : 'Todavía no hay contornos calculados.') + (r.frameNote ? ' ' + r.frameNote : '');
   // Quitar límites del embalse anterior antes de centrar el nuevo.
   atlasMap.setMaxBounds(null); reset();
   refreshContours(); show(0);
   if (!isHistorical($('background').value)) back(true);
+  document.dispatchEvent(new Event('reservoirchange'));
 }
 DATA.forEach((reservoir, index) => {
   const option = document.createElement('option'); option.value = index; option.textContent = reservoir.name;
@@ -179,4 +219,6 @@ $('retryMap').onclick = () => back(true);
 $('useHistory').onclick = () => {$('background').value = 'low'; back();};
 const resizeObserver = new ResizeObserver(() => atlasMap.invalidateSize({pan: false}));
 resizeObserver.observe($('map'));
+const initialBackground = new URLSearchParams(location.search).get('fondo');
+if (initialBackground && (isHistorical(initialBackground) || providers[initialBackground])) $('background').value = initialBackground;
 if (DATA.length) choose(0);
