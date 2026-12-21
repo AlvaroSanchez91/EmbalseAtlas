@@ -44,6 +44,8 @@ h1, h2, h3 { margin: 0; line-height: 1.15 }
 .tabs button svg.sequence-icon {width:48px}
 .tabs button .sequence-icon svg {width:24px;height:24px}
 .tabs button span {font-size:12px;white-space:nowrap}
+.map-point p {margin:0 0 8px;font-variant-numeric:tabular-nums}
+.map-point a {display:block;min-height:44px;padding:12px;border-radius:8px;background:var(--orange);color:var(--ink);font-weight:650;text-align:center;text-decoration:none}
 #panel {
   position: absolute; z-index: 2; top: calc(var(--bar-height) + env(safe-area-inset-top) + 12px);
   bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 12px);

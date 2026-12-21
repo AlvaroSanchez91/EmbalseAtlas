@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const atlasMap = L.map('map', {
   zoomControl: false, minZoom: 5, maxZoom: 20, zoomSnap: 0.25,
   zoomDelta: 0.5, fadeAnimation: false, zoomAnimation: false,
-  markerZoomAnimation: false
+  markerZoomAnimation: false, tapHold: false
 });
 L.control.scale({imperial: false}).addTo(atlasMap);
 atlasMap.createPane('placeLabels');
@@ -122,9 +122,9 @@ function back(force = false) {
 function refreshContours() {
   const enabled = $('allContours').checked;
   const opacity = Number($('contourOpacity').value) / 100;
-  for (const {group, input, ownerToggle} of levelGroups) {
+  for (const {group, input} of levelGroups) {
     group.eachLayer(line => line.setStyle({opacity}));
-    if (enabled && input.checked && (!ownerToggle || ownerToggle.checked)) group.addTo(atlasMap);
+    if (enabled && (!input || input.checked)) group.addTo(atlasMap);
     else atlasMap.removeLayer(group);
   }
 }
@@ -135,24 +135,7 @@ function buildContourLegend() {
   scaleLabels[0].textContent = observed(r) ? 'Menor superficie observada' : '0 % · Menor llenado';
   scaleLabels[1].textContent = observed(r) ? 'Mayor superficie observada' : '100 % · Mayor llenado';
   for (const owner of owners) {
-    let container = $('legend'), ownerToggle = null;
-    if (owners.length > 1) {
-      const section = document.createElement('fieldset'), heading = document.createElement('legend');
-      section.className = 'legend-section'; section.dataset.owner = owner.id;
-      ownerToggle = document.createElement('input'); ownerToggle.type = 'checkbox'; ownerToggle.className = 'owner-toggle';
-      ownerToggle.checked = contourPreferences.get(owner.id) !== false;
-      const title = document.createElement('label'); title.append(ownerToggle, document.createTextNode(owner.name + (observed(owner) ? ' · fechas, sin % de volumen' : ' · % de llenado')));
-      heading.append(title); section.append(heading);
-      const scale = document.createElement('div'); scale.className = 'legend-scale';
-      const gradient = document.createElement('div'); gradient.className = 'legend-gradient';
-      const caption = document.createElement('div'); caption.className = 'legend-scale-caption';
-      const low = document.createElement('span'), high = document.createElement('span');
-      low.textContent = observed(owner) ? 'Menor superficie observada' : '0 %';
-      high.textContent = observed(owner) ? 'Mayor superficie observada' : '100 %';
-      caption.append(low, high); scale.append(gradient, caption); section.append(scale);
-      container = document.createElement('div'); container.className = 'legend-items'; section.append(container); $('legend').append(section);
-      ownerToggle.onchange = () => {contourPreferences.set(owner.id, ownerToggle.checked); refreshContours();};
-    }
+    const container = $('legend');
     for (const o of owner.items) {
       if (!o.contour) continue;
       const group = L.layerGroup();
@@ -162,6 +145,10 @@ function buildContourLegend() {
           smoothFactor: 0, className: 'level-line'
         }).addTo(group);
       }
+      if (owner.id !== r.id) {
+        levelGroups.push({group, input: null, ownerId: owner.id, date: o.date});
+        continue;
+      }
       const key = owner.id + '/' + o.date;
       const empty = observed(owner) && o.waterPixels === 0;
       const label = document.createElement('label'), input = document.createElement('input'), swatch = document.createElement('span');
@@ -169,7 +156,7 @@ function buildContourLegend() {
       input.onchange = () => {contourPreferences.set(key, input.checked); refreshContours();};
       swatch.className = 'level-swatch'; swatch.style.background = empty ? '#b2bcc0' : o.color;
       label.append(input, swatch, document.createTextNode(observed(owner) ? o.date + (empty ? ' · sin agua detectada' : '') : o.label + ' %')); container.append(label);
-      levelGroups.push({group, input, ownerToggle, ownerId: owner.id, date: o.date});
+      levelGroups.push({group, input, ownerId: owner.id, date: o.date});
     }
   }
 }
