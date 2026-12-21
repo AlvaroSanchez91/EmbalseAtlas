@@ -1,4 +1,4 @@
-const panelNames = {layers: 'Capas', photo: 'Fotos', history: 'Histórico de llenado', method: 'Cómo funciona'};
+const panelNames = {layers: 'Capas', photo: 'Fotos por nivel', history: 'Histórico de llenado', method: 'Cómo se hace'};
 const panelButtons = [...document.querySelectorAll('.tabs button')];
 let currentPanel = null;
 let historyRequest;

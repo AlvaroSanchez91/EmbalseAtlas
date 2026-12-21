@@ -45,7 +45,7 @@ function reset() {
 }
 function stopPlayback() {
   if (timer) clearInterval(timer);
-  timer = null; $('play').textContent = 'Reproducir';
+  timer = null; $('play').textContent = '▶ Ver secuencia';
 }
 function show(n) {
   i = Number(n);
@@ -113,6 +113,10 @@ function back(force = false) {
       if (activeBackground === value && !health.loaded) {health.errors++; loadStatus();}
     }, 15000);
   }
+  for (const {group} of levelGroups) atlasMap.removeLayer(group);
+  levelGroups = []; $('legend').replaceChildren();
+  buildContourLegend(); refreshContours();
+  document.querySelectorAll('[data-base]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.base === value)));
   updateLabels();
 }
 function refreshContours() {
@@ -125,8 +129,8 @@ function refreshContours() {
   }
 }
 function buildContourLegend() {
-  const owners = (r.mapReservoirs || [r.id]).map(id => DATA.find(owner => owner.id === id));
-  $('scale').hidden = owners.length > 1;
+  const owners = isHistorical($('background').value) ? (r.mapReservoirs || [r.id]).map(id => DATA.find(owner => owner.id === id)) : DATA;
+  $('scale').hidden = false;
   const scaleLabels = $('scale').querySelectorAll('span');
   scaleLabels[0].textContent = observed(r) ? 'Menor superficie observada' : '0 % · Menor llenado';
   scaleLabels[1].textContent = observed(r) ? 'Mayor superficie observada' : '100 % · Mayor llenado';
@@ -200,6 +204,7 @@ function choose(n) {
   document.dispatchEvent(new Event('reservoirchange'));
 }
 DATA.forEach((reservoir, index) => {
+  if (reservoir.id === 'tablillas') return;
   const option = document.createElement('option'); option.value = index; option.textContent = reservoir.name;
   $('reservoir').append(option);
 });
@@ -222,3 +227,23 @@ resizeObserver.observe($('map'));
 const initialBackground = new URLSearchParams(location.search).get('fondo');
 if (initialBackground && (isHistorical(initialBackground) || providers[initialBackground])) $('background').value = initialBackground;
 if (DATA.length) choose(0);
+
+$('layerPicker').onclick = () => {
+  const expanded = $('layerChoices').hidden;
+  $('layerChoices').hidden = !expanded;
+  $('layerPicker').setAttribute('aria-expanded', String(expanded));
+};
+document.querySelectorAll('[data-base]').forEach(button => {
+  button.onclick = () => {
+    if (button.dataset.base === 'options') openPanel('layers');
+    else { $('background').value = button.dataset.base; back(); }
+    $('layerChoices').hidden = true;
+    $('layerPicker').setAttribute('aria-expanded', 'false');
+  };
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    $('layerChoices').hidden = true;
+    $('layerPicker').setAttribute('aria-expanded', 'false');
+  }
+});

@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-  <title>Embalse Atlas</title>
-  <rect x="3" y="3" width="90" height="90" rx="22" fill="#293346"/>
-  <path d="M13 25 36 17 61 24 83 16v54l-22 8-25-7-23 8Z" fill="#eceff2" stroke="#91a8be" stroke-width="2.7" stroke-linejoin="round"/>
-  <path d="M36 17 61 24v54l-25-7Z" fill="#91a8be"/>
-  <path d="M36 17v54M61 24v54" stroke="#91a8be" stroke-opacity=".35" stroke-width="1.5"/>
-  <path d="M22 51c4-7 11-2 17-8 4-4 4-12 10-13 6-2 10 2 9 6-1 5-7 6-5 10 2 4 9 4 13 0 4-4 8-3 9 0 2 5-6 10-12 11-7 2-7 10-15 10-6 0-7-6-4-10 2-3 1-5-3-4s-13 9-18 5c-2-2-2-4-1-7Z" fill="#3b75bd"/>
-  <path d="M29 53c7-3 11-4 15-10 3-4 3-8 7-8 3 0 3 3 0 5-5 6-4 10 1 13 3 2 8 1 12-1-4 3-6 8-11 10-4 2-6 0-5-3 3-6-1-9-6-7-5 1-11 6-15 4-1-1 0-2 2-3Z" fill="#a9e9f4"/>
-  <path d="M40 51c6-3 8-9 10-11m2 20c4-2 5-4 8-5" fill="none" stroke="#eceff2" stroke-width="1.6" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><title>Embalse Atlas</title><rect width="96" height="96" rx="23" fill="#293346"/><path d="M15 35 36 27 60 35 81 27v45l-21 8-24-8-21 8Z" fill="#ffffff" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round"/><path d="M36 28v44m24-37v44" stroke="#d4dce6" stroke-width="2"/><path d="M48 13c-13 0-22 9-22 21 0 16 22 36 22 36s22-20 22-36c0-12-9-21-22-21Z" fill="#ffa66a" stroke="#293346" stroke-width="3"/><g fill="none" stroke="#293346" stroke-width="2.5" stroke-linecap="round"><path d="M37 29c7-5 15 5 22 0M37 36c7-5 15 5 22 0M39 43c6-4 12 4 18 0"/></g></svg>
