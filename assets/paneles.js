@@ -54,7 +54,7 @@ function loadHistory() {
   if (!historyRequest) {
     historyRequest = new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'assets/historicos.js';
+      script.src = 'assets/historicos.js?v=catalogo';
       script.onload = () => resolve(window.ATLAS_HISTORY || {});
       script.onerror = () => {
         script.remove();

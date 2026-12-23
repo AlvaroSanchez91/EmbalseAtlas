@@ -129,7 +129,8 @@ function refreshContours() {
   }
 }
 function buildContourLegend() {
-  const owners = isHistorical($('background').value) ? (r.mapReservoirs || [r.id]).map(id => DATA.find(owner => owner.id === id)) : DATA;
+  const owners = isHistorical($('background').value) ? (r.mapReservoirs || [r.id]).map(id => DATA.find(owner => owner.id === id)) :
+    DATA.filter(owner => owner.comparisonOf ? owner.id === r.id : owner.id !== r.comparisonOf);
   $('scale').hidden = false;
   const scaleLabels = $('scale').querySelectorAll('span');
   scaleLabels[0].textContent = observed(r) ? 'Menor superficie observada' : '0 % · Menor llenado';
@@ -164,7 +165,10 @@ function choose(n) {
   stopPlayback();
   for (const {group} of levelGroups) atlasMap.removeLayer(group);
   levelGroups = [];
-  r = DATA[Number(n)]; i = 0;
+  const nextReservoir = DATA[Number(n)];
+  const keepView = r && (r.comparisonOf || r.id) === (nextReservoir.comparisonOf || nextReservoir.id);
+  const previousDate = r?.items[i]?.date;
+  r = nextReservoir; i = 0;
   $('hydroNote').textContent = r.hydroNote || '';
   $('hydroNote').hidden = !r.hydroNote;
   $('nameSource').hidden = !r.nameSource;
@@ -185,17 +189,12 @@ function choose(n) {
   buildContourLegend();
   $('mapstatus').textContent = (levelGroups.length ? 'Contornos automáticos provisionales: revisar sombras, vegetación y zonas estrechas.' : 'Todavía no hay contornos calculados.') + (r.frameNote ? ' ' + r.frameNote : '');
   // Quitar límites del embalse anterior antes de centrar el nuevo.
-  atlasMap.setMaxBounds(null); reset();
-  refreshContours(); show(0);
+  atlasMap.setMaxBounds(null);
+  if (!keepView) reset();
+  refreshContours(); show(keepView ? Math.max(0, r.items.findIndex(item => item.date === previousDate)) : 0);
   if (!isHistorical($('background').value)) back(true);
   document.dispatchEvent(new Event('reservoirchange'));
 }
-DATA.forEach((reservoir, index) => {
-  if (reservoir.id === 'tablillas') return;
-  const option = document.createElement('option'); option.value = index; option.textContent = reservoir.name;
-  $('reservoir').append(option);
-});
-$('reservoir').onchange = e => choose(e.target.value);
 $('slider').oninput = e => show(e.target.value);
 $('background').onchange = () => back();
 $('labelsToggle').onchange = updateLabels;
