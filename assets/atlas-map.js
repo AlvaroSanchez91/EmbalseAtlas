@@ -28,6 +28,7 @@ const observed = owner => owner.kind === 'observaciones';
 const mapBase = () => DATA.find(owner => owner.id === r.mapBaseId) || r;
 const photoLabel = (owner, item) => observed(owner) ? item.date + (item.waterPixels === 0 ? ' · sin agua detectada' : ' · superficie observada') : item.label + ' % · ' + item.date;
 const contourPreferences = new Map();
+let highlightedShore = null;
 function boundsOf(bbox) {
   const [west, south, east, north] = bbox;
   return L.latLngBounds([south, west], [north, east]);
@@ -122,11 +123,17 @@ function back(force = false) {
 function refreshContours() {
   const enabled = $('allContours').checked;
   const opacity = Number($('contourOpacity').value) / 100;
-  for (const {group, input} of levelGroups) {
-    group.eachLayer(line => line.setStyle({opacity}));
-    if (enabled && (!input || input.checked)) group.addTo(atlasMap);
+  for (const {group, input, ownerId, date} of levelGroups) {
+    const highlighted = ownerId === r.id && date === highlightedShore;
+    group.eachLayer(line => line.setStyle({
+      opacity: highlighted ? 1 : opacity * (highlightedShore ? 0.18 : 1),
+      weight: highlighted ? 4 : 2
+    }));
+    if (highlighted || (enabled && (!input || input.checked))) group.addTo(atlasMap);
     else atlasMap.removeLayer(group);
   }
+  levelGroups.find(level => level.ownerId === r.id && level.date === highlightedShore)
+    ?.group.eachLayer(line => line.bringToFront());
 }
 function buildContourLegend() {
   const owners = isHistorical($('background').value) ? (r.mapReservoirs || [r.id]).map(id => DATA.find(owner => owner.id === id)) :
@@ -169,6 +176,8 @@ function choose(n) {
   const keepView = r && (r.comparisonOf || r.id) === (nextReservoir.comparisonOf || nextReservoir.id);
   const previousDate = r?.items[i]?.date;
   r = nextReservoir; i = 0;
+  highlightedShore = null;
+  $('shoreBadge').hidden = true;
   $('hydroNote').textContent = r.hydroNote || '';
   $('hydroNote').hidden = !r.hydroNote;
   $('nameSource').hidden = !r.nameSource;
@@ -210,9 +219,68 @@ $('retryMap').onclick = () => back(true);
 $('useHistory').onclick = () => {$('background').value = 'low'; back();};
 const resizeObserver = new ResizeObserver(() => atlasMap.invalidateSize({pan: false}));
 resizeObserver.observe($('map'));
-const initialBackground = new URLSearchParams(location.search).get('fondo');
-if (initialBackground && (isHistorical(initialBackground) || providers[initialBackground])) $('background').value = initialBackground;
-if (DATA.length) choose(0);
+const publicReservoirId = id => id === 'mequinenza-v2' ? 'mequinenza' : id;
+const publicAtlas = 'https://alvarosanchez91.github.io/EmbalseAtlas/';
+function restoreMapLink() {
+  const params = new URLSearchParams(location.search);
+  const id = params.get('embalse');
+  const index = DATA.findIndex(owner => owner.id !== 'tablillas' && !owner.comparisonOf &&
+    (owner.id === id || publicReservoirId(owner.id) === id));
+  const owner = DATA[Math.max(0, index)];
+  const background = params.get('fondo');
+  if (isHistorical(background) || Object.hasOwn(providers, background)) $('background').value = background;
+  $('labelsToggle').checked = params.get('nombres') !== '0';
+  $('allContours').checked = params.get('contornos') !== '0';
+  if (params.has('intensidad') && /^(?:[0-9]|[1-9][0-9]|100)$/.test(params.get('intensidad'))) {
+    $('contourOpacity').value = params.get('intensidad');
+  }
+  for (const date of params.getAll('ocultar')) {
+    if (owner.items.some(item => item.date === date)) contourPreferences.set(owner.id + '/' + date, false);
+  }
+  choose(Math.max(0, index));
+  const photo = owner.items.findIndex(item => item.date === params.get('fecha'));
+  if (photo > 0) show(photo);
+  const coordinates = ['lat', 'lon', 'zoom'].map(key => params.get(key));
+  if (index >= 0 && coordinates.every(value => value && value.trim())) {
+    const [lat, lon, zoom] = coordinates.map(Number);
+    if (Math.abs(lat) < 85 && Math.abs(lon) <= 180 && zoom >= 5 && zoom <= 20) {
+      atlasMap.setView([lat, lon], zoom, {animate: false});
+    }
+  }
+}
+if (DATA.length) restoreMapLink();
+
+$('shareMap').onclick = () => {
+  if (!r) return;
+  const id = publicReservoirId(r.id);
+  const url = new URL(publicAtlas);
+  const center = atlasMap.getCenter().wrap();
+  url.search = new URLSearchParams({
+    embalse: id, lat: center.lat.toFixed(5), lon: center.lng.toFixed(5),
+    zoom: atlasMap.getZoom(), fondo: $('background').value, fecha: r.items[i].date
+  });
+  if (!$('labelsToggle').checked) url.searchParams.set('nombres', '0');
+  if (!$('allContours').checked) url.searchParams.set('contornos', '0');
+  if ($('contourOpacity').value !== '100') url.searchParams.set('intensidad', $('contourOpacity').value);
+  for (const item of r.items) {
+    if (contourPreferences.get(r.id + '/' + item.date) === false) url.searchParams.append('ocultar', item.date);
+  }
+  $('shareLink').value = url.href;
+  $('shareStatus').textContent = '';
+  $('shareWhatsApp').href = 'https://wa.me/?text=' + encodeURIComponent(r.name + ' · Embalse Atlas\n' + url.href);
+  $('shareSheet').href = 'embalses/' + encodeURIComponent(id) + '/index.html';
+  $('shareDialog').showModal();
+};
+$('copyMap').onclick = async () => {
+  const field = $('shareLink');
+  try {
+    await navigator.clipboard.writeText(field.value);
+    $('shareStatus').textContent = 'Enlace copiado.';
+  } catch {
+    field.select();
+    $('shareStatus').textContent = 'Enlace seleccionado. Puedes copiarlo desde el campo.';
+  }
+};
 
 $('layerPicker').onclick = () => {
   const expanded = $('layerChoices').hidden;

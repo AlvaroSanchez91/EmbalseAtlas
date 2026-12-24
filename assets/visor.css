@@ -32,6 +32,15 @@ h1, h2, h3 { margin: 0; line-height: 1.15 }
 .brand p { font-size: 11px; color: #cad5e4; margin: 2px 0 0 }
 #openCatalog { display: flex; align-items: center; gap: 8px; color: #fff; background: #354156; border-color: #657187; min-width: 0; max-width: min(440px, 100%) }
 #openCatalog svg { width: 20px; height: 20px; flex: none; color: var(--orange) }
+#shareMap { display: flex; align-items: center; gap: 7px; flex: none; margin-left: auto; padding: 8px 12px; color: var(--slate); background: var(--orange); border-color: transparent; font-weight: 750 }
+#shareMap svg { width: 22px; height: 22px; display: block; margin: auto }
+#shareDialog { width: min(440px, calc(100% - 24px)); border: 0; border-radius: 16px; padding: 16px; color: #293346; box-shadow: 0 10px 40px #17253644 }
+#shareDialog::backdrop { background: #14243880 }
+#shareDialog .catalog-head { align-items: center; justify-content: space-between }
+#shareLink { width: 100%; margin: 12px 0; padding: 9px; border: 1px solid #8794a2; border-radius: 6px; font: inherit }
+#shareWhatsApp { padding: 9px 12px; align-self: center }
+#shareStatus { min-height: 1.4em; margin: 6px 0 }
+.exploring #shareMap { visibility: hidden }
 #catalogSelection { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 #mapSection { position: absolute; inset: calc(var(--bar-height) + env(safe-area-inset-top)) 0 calc(var(--nav-height) + env(safe-area-inset-bottom)) }
 #map, #exploreMap { width: 100%; height: 100%; background: #d7dfe3; z-index: 0; touch-action: none }
@@ -168,6 +177,70 @@ figure { margin: 12px 0 }
 #scale {position:absolute;bottom:32px;left:50%;transform:translateX(-50%);z-index:1;width:min(310px,calc(100% - 32px));padding:8px 12px;background:#fffffff0;border-radius:10px;box-shadow:0 2px 10px #18253625;pointer-events:none}
 #scale .legend-scale-caption {font-size:11px}
 .tabs button[data-panel=layers] {display:none}
+.recent-water { padding: 12px; border-radius: 12px; background: #fff }
+.recent-water h3 { margin-top: 0 }
+#recentLevel strong { font-size: 1.65rem; color: var(--slate) }
+#highlightShore { background: var(--orange); border-color: transparent; font-weight: 650 }
+#recentWeather section { margin-top: 12px }
+#recentWeather h4 { margin: 0 0 6px; font-size: 13px; letter-spacing: .025em }
+.weather-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.weather-day { display: grid; gap: 3px; border-radius: 10px; background: #fff; padding: 10px; font-size: 13px }
+.weather-past .weather-day { background: #e0e6eb; color: #3d4c61 }
+.weather-day strong { font-size: 15px }
+.weather-day .weather-symbol { font-size: 23px; line-height: 1.2 }
+.weather-day .moon-phase { border-top: 1px solid #aebaca; margin-top: 3px; padding-top: 3px }
+#weatherStrip { position: absolute; z-index: 2; top: 12px; left: 10px; max-width: calc(100% - 82px); display: flex; box-shadow: 0 2px 10px #18253635; border-radius: 12px; overflow: hidden; background: #fff }
+#weatherStrip button { min-height: 47px; border: 0; border-radius: 0; font-size: 13px }
+#weatherPeek { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 9px; padding: 5px 9px; text-align: left; font-weight: 650 }
+#weatherPeek:hover { background: #fff3e8 }
+#weatherPeek .weather-symbol { font-size: 20px; margin-right: 4px }
+#weatherPeek:has(.weather-peek-days) { display: grid; gap: 6px; padding: 6px }
+.weather-peek-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
+.weather-peek-day { min-width: 0; display: grid; align-content: end; gap: 3px }
+.weather-peek-day > strong { font-size: 12px; text-align: center; line-height: 1.15 }
+.weather-peek-moon { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 650 }
+.weather-peek-footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px }
+.weather-moon-icon { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--slate); font: 16px/1 system-ui, sans-serif }
+.weather-peek-hours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px }
+.weather-hour { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 7px 4px; border-radius: 6px; background: #eef4fa; font-size: 12px; line-height: 1.2; white-space: nowrap }
+.weather-peek-hours .weather-hour { padding: 4px 2px; min-width: 33px; font-size: 11px }
+#weatherPeek .weather-hour .weather-symbol { margin: 0; font-size: 18px }
+.weather-hour-rain { color: #15598a; font-weight: 750 }
+.hourly-weather label { font-weight: 700; margin-right: 8px }
+.hourly-weather select { margin: 0 0 6px }
+.hourly-weather.weather-past .weather-hour { background: #e0e6eb }
+.hourly-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(62px, 1fr); gap: 5px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: 5px }
+.hourly-grid .weather-hour { scroll-snap-align: start }
+.hourly-grid .weather-symbol { font-size: 20px }
+#weatherToggle { flex: none; padding: 4px 10px; min-width: 44px; border-left: 1px solid #dfe5eb!important; font-size: 18px!important }
+#weatherStrip button:focus-visible { outline-offset: -3px }
+#mapSection:has(#weatherStrip) .tool-feedback { top: 82px }
+#mapSection:has(#weatherStrip) #mapmessage { top: 82px }
+#mapSection:has(#weatherStrip) #mapmessage:not([hidden]) { max-width: min(440px, calc(100% - 125px)) }
+#mapSection:has(#weatherStrip):has(#measurement:not([hidden])) #mapmessage { top: 180px }
+#mapSection:has(#weatherPeek:not([hidden]) .weather-peek-hours) .tool-feedback,
+#mapSection:has(#weatherPeek:not([hidden]) .weather-peek-hours) #mapmessage { top: 132px }
+#mapSection:has(#weatherPeek:not([hidden]) .weather-peek-hours):has(#measurement:not([hidden])) #mapmessage { top: 230px }
+.shore-badge { position: absolute; z-index: 1; bottom: 76px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--orange); border: 0; font-size: 13px; font-weight: 650 }
+@media (max-width: 600px) {
+  .tabs button[data-panel]:not([data-panel=layers]) { padding-inline: 1px }
+  #shareMap { justify-content: center; width: 44px; padding: 8px }
+  #shareMap span { display: none }
+  #weatherPeek .weather-next { display: none }
+  #mapSection:has(#weatherPeek:not([hidden]) .weather-peek-days) { --weather-bar: 112px }
+  #mapSection:has(#weatherPeek:not([hidden]) .weather-peek-days) #map { position: absolute; inset: var(--weather-bar) 0 0; height: auto }
+  #weatherStrip:has(#weatherPeek:not([hidden]) .weather-peek-days) { inset: 0 0 auto; max-width: none; height: var(--weather-bar); border-radius: 0; background: #f9fbfd }
+  #weatherStrip:has(.weather-peek-days) #weatherPeek { width: 100%; padding: 5px 7px; grid-template-rows: 1fr auto }
+  #weatherStrip:has(#weatherPeek:not([hidden]) .weather-peek-days) #weatherToggle { position: absolute; right: 3px; bottom: 1px; min-height: 34px; min-width: 44px; border: 0!important; background: transparent }
+  .weather-peek-footer { padding-right: 43px }
+  .weather-peek-days { gap: 4px }
+  .weather-peek-day > strong { font-size: 11px }
+  .weather-peek-hours { gap: 1px }
+  .weather-peek-hours .weather-hour { min-width: 0; padding: 3px 0; font-size: 10px }
+  .weather-peek-hours .weather-droplet { display: none }
+  #mapSection:has(#weatherPeek:not([hidden]) .weather-peek-days) .layer-picker { top: calc(var(--weather-bar) + 10px) }
+  #mapSection:has(#weatherPeek:not([hidden]) .weather-peek-days) .map-tools { top: calc(var(--weather-bar) + 68px) }
+}
 @media(max-width:680px) {.map-tools{top:72px;right:12px}.layer-picker{right:12px}#scale{bottom:42px;width:260px}}
 @media(max-width:400px) {
  #layerChoices {gap:6px;padding:6px}
