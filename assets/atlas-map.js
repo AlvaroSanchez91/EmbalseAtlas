@@ -7,9 +7,11 @@ const atlasMap = L.map('map', {
 });
 L.control.scale({imperial: false}).addTo(atlasMap);
 atlasMap.createPane('placeLabels');
-// IGNBaseOrto incluye superficies de agua: mantener los contornos por encima.
+// Fondo de reserva para dispositivos sin representación vectorial.
 atlasMap.getPane('placeLabels').style.zIndex = 350;
 atlasMap.getPane('placeLabels').style.pointerEvents = 'none';
+atlasMap.createPane('shorelines').style.zIndex = 380;
+atlasMap.getPane('shorelines').style.pointerEvents = 'none';
 const ignCredit = '© <a href="https://www.ign.es/" target="_blank" rel="noopener">IGN / CNIG</a>';
 const wmts = (service, layer, format) => service + '?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0' +
   '&LAYER=' + layer + '&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible' +
@@ -71,10 +73,11 @@ function loadStatus() {
 }
 function updateLabels() {
   const provider = providers[$('background').value];
-  const available = Boolean(provider && provider.labels);
+  const available = Boolean(provider && (provider.labels || window.atlasVectors?.ready));
   $('labelsOption').hidden = !available;
-  if (available && $('labelsToggle').checked) labelsLayer.addTo(atlasMap);
+  if (provider?.labels && $('labelsToggle').checked && !window.atlasVectors?.ready) labelsLayer.addTo(atlasMap);
   else if (atlasMap.hasLayer(labelsLayer)) atlasMap.removeLayer(labelsLayer);
+  window.atlasVectors?.update();
 }
 function back(force = false) {
   if (!r) return;
@@ -134,6 +137,7 @@ function refreshContours() {
   }
   levelGroups.find(level => level.ownerId === r.id && level.date === highlightedShore)
     ?.group.eachLayer(line => line.bringToFront());
+  window.atlasVectors?.refreshLines();
 }
 function buildContourLegend() {
   const owners = isHistorical($('background').value) ? (r.mapReservoirs || [r.id]).map(id => DATA.find(owner => owner.id === id)) :
@@ -150,7 +154,7 @@ function buildContourLegend() {
       for (const line of o.contour.lines) {
         L.polyline(line.map(point => contourLatLng(point, o.contour.bbox || o.bbox)), {
           color: o.color, weight: 2, opacity: 1, interactive: false,
-          smoothFactor: 0, className: 'level-line'
+          smoothFactor: 0, className: 'level-line', pane: 'shorelines'
         }).addTo(group);
       }
       if (owner.id !== r.id) {
