@@ -7,6 +7,8 @@ let historyRender = 0;
 function openPanel(name, focus = true) {
   const previous = currentPanel;
   currentPanel = name;
+  $('panel').dataset.view = name || '';
+  if (name === 'recent' || previous === 'recent') renderWeatherPeek();
   if (previous === 'photo' && name !== 'photo') stopPlayback();
   for (const button of panelButtons) {
     const key = button.dataset.panel;
@@ -449,21 +451,20 @@ function renderRecent() {
   loadRecentWeather(reservoir, active);
 }
 
-let weatherVisible = true;
+let weatherVisible = false;
 let weatherPeekRender = 0;
-try {
-  weatherVisible = localStorage.getItem('atlas-weather') !== 'hidden';
-} catch {}
 
 async function renderWeatherPeek() {
   const render = ++weatherPeekRender;
-  $('weatherPeek').hidden = !weatherVisible;
+  const detailOpen = currentPanel === 'recent';
+  $('weatherStrip').hidden = detailOpen;
+  $('weatherPeek').hidden = !weatherVisible || detailOpen;
   $('weatherToggle').textContent = weatherVisible ? '×' : '⛅ Tiempo';
   const label = weatherVisible ? 'Ocultar tiempo' : 'Mostrar tiempo';
   $('weatherToggle').title = label;
   $('weatherToggle').setAttribute('aria-label', label);
   $('weatherToggle').setAttribute('aria-expanded', String(weatherVisible));
-  if (!weatherVisible || !r) return;
+  if (!weatherVisible || detailOpen || !r) return;
   const reservoir = r;
   const peek = $('weatherPeek');
   peek.textContent = 'Cargando tiempo…';
@@ -528,9 +529,6 @@ async function renderWeatherPeek() {
 $('weatherPeek').onclick = () => openPanel(currentPanel === 'recent' ? null : 'recent');
 $('weatherToggle').onclick = () => {
   weatherVisible = !weatherVisible;
-  try {
-    localStorage.setItem('atlas-weather', weatherVisible ? 'visible' : 'hidden');
-  } catch {}
   renderWeatherPeek();
 };
 document.addEventListener('reservoirchange', renderWeatherPeek);
