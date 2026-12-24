@@ -250,7 +250,9 @@ function getForecast(reservoir) {
     hourly: 'weather_code,is_day,temperature_2m,precipitation_probability,precipitation,sunshine_duration',
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant'
   });
-  const request = fetch('https://api.open-meteo.com/v1/forecast?' + params, {signal: AbortSignal.timeout(8000)})
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  const request = fetch('https://api.open-meteo.com/v1/forecast?' + params, {signal: controller.signal})
     .then(response => {
       if (!response.ok) throw new Error('Previsión no disponible');
       return response.json();
@@ -260,7 +262,7 @@ function getForecast(reservoir) {
     }).catch(error => {
       if (forecastCache.get(reservoir.id)?.request === request) forecastCache.delete(reservoir.id);
       throw error;
-    });
+    }).finally(() => clearTimeout(timeout));
   forecastCache.set(reservoir.id, {started: Date.now(), request});
   return request;
 }
@@ -532,5 +534,12 @@ $('weatherToggle').onclick = () => {
   renderWeatherPeek();
 };
 document.addEventListener('reservoirchange', renderWeatherPeek);
-new ResizeObserver(() => atlasMap.invalidateSize({debounceMoveend: true})).observe($('map'));
+if (typeof ResizeObserver === 'function') {
+  const mapSection = $('mapSection');
+  const strip = $('weatherStrip');
+  const stripSize = new ResizeObserver(() => {
+    mapSection.style.setProperty('--weather-bar', Math.ceil(strip.getBoundingClientRect().height) + 'px');
+  });
+  stripSize.observe(strip);
+}
 renderWeatherPeek();

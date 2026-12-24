@@ -217,8 +217,9 @@ $('play').onclick = () => {
 };
 $('retryMap').onclick = () => back(true);
 $('useHistory').onclick = () => {$('background').value = 'low'; back();};
-const resizeObserver = new ResizeObserver(() => atlasMap.invalidateSize({pan: false}));
-resizeObserver.observe($('map'));
+if (typeof ResizeObserver === 'function') {
+  new ResizeObserver(() => atlasMap.invalidateSize({debounceMoveend: true})).observe($('map'));
+}
 const publicReservoirId = id => id === 'mequinenza-v2' ? 'mequinenza' : id;
 const publicAtlas = 'https://alvarosanchez91.github.io/EmbalseAtlas/';
 function restoreMapLink() {
@@ -228,7 +229,7 @@ function restoreMapLink() {
     (owner.id === id || publicReservoirId(owner.id) === id));
   const owner = DATA[Math.max(0, index)];
   const background = params.get('fondo');
-  if (isHistorical(background) || Object.hasOwn(providers, background)) $('background').value = background;
+  if (isHistorical(background) || Object.prototype.hasOwnProperty.call(providers, background)) $('background').value = background;
   $('labelsToggle').checked = params.get('nombres') !== '0';
   $('allContours').checked = params.get('contornos') !== '0';
   if (params.has('intensidad') && /^(?:[0-9]|[1-9][0-9]|100)$/.test(params.get('intensidad'))) {
