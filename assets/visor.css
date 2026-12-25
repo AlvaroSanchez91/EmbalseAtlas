@@ -48,6 +48,7 @@ h1, h2, h3 { margin: 0; line-height: 1.15 }
 #map { position: absolute; inset: 0 }
 #exploreSection { position: absolute; inset: calc(var(--bar-height) + env(safe-area-inset-top)) 0 0 }
 .exploring #mapSection, .exploring .tabs { visibility: hidden }
+.exploring #mapSection { display: none }
 #exitExplore { position: absolute; top: 10px; right: 12px; box-shadow: 0 2px 10px #18253635 }
 .catalog-cluster { display: grid; place-items: center; border: 2px solid #fff; border-radius: 50%; background: var(--orange); color: var(--ink); font: 800 15px system-ui, sans-serif; box-shadow: 0 2px 10px #17253655 }
 #catalog {

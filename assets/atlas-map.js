@@ -124,6 +124,9 @@ function back(force = false) {
   updateLabels();
 }
 function refreshContours() {
+  // Las fotografías históricas están en overlayPane (400).
+  // En topografía vectorial, MapLibre vuelve a dibujar las orillas bajo los textos.
+  atlasMap.getPane('shorelines').style.zIndex = isHistorical(activeBackground) ? 450 : 380;
   const enabled = $('allContours').checked;
   const opacity = Number($('contourOpacity').value) / 100;
   for (const {group, input, ownerId, date} of levelGroups) {
