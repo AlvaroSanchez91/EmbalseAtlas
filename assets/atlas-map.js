@@ -123,17 +123,19 @@ function back(force = false) {
   document.querySelectorAll('[data-base]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.base === value)));
   updateLabels();
 }
+let latestShoreDate = null;
 function refreshContours() {
   // Las fotografías históricas están en overlayPane (400).
   // En topografía vectorial, MapLibre vuelve a dibujar las orillas bajo los textos.
   atlasMap.getPane('shorelines').style.zIndex = isHistorical(activeBackground) ? 450 : 380;
   const enabled = $('allContours').checked;
-  const opacity = Number($('contourOpacity').value) / 100;
+  const opacity = Number($('contourOpacity').value) / 100 * ($('windKey').hidden ? 1 : .45);
+  const width = Math.min(2.2, Math.max(1, 1 + (atlasMap.getZoom()-12)*.24));
   for (const {group, input, ownerId, date} of levelGroups) {
     const highlighted = ownerId === r.id && date === highlightedShore;
     group.eachLayer(line => line.setStyle({
       opacity: highlighted ? 1 : opacity * (highlightedShore ? 0.18 : 1),
-      weight: highlighted ? 4 : 2
+      weight: highlighted ? 4 : width + (ownerId === r.id && date === latestShoreDate ? .45 : 0)
     }));
     if (highlighted || (enabled && (!input || input.checked))) group.addTo(atlasMap);
     else atlasMap.removeLayer(group);
@@ -142,10 +144,22 @@ function refreshContours() {
     ?.group.eachLayer(line => line.bringToFront());
   window.atlasVectors?.refreshLines();
 }
+function shorePaths(owner, item, ordered = $('ordered').checked) {
+  const encoded = ordered && window.orderedShores?.[owner.id]?.[item.date];
+  if (!encoded) return item.contour.lines;
+  return encoded.map(line => {
+    const bytes = atob(line), points = [];
+    const read = j => (bytes.charCodeAt(j)*65536 + bytes.charCodeAt(j+1)*256 + bytes.charCodeAt(j+2))/1e7;
+    for (let j=0; j<bytes.length; j+=6) points.push([read(j),read(j+3)]);
+    return points;
+  });
+}
 function buildContourLegend() {
   const owners = isHistorical($('background').value) ? (r.mapReservoirs || [r.id]).map(id => DATA.find(owner => owner.id === id)) :
     DATA.filter(owner => owner.comparisonOf ? owner.id === r.id : owner.id !== r.comparisonOf);
   $('scale').hidden = false;
+  $('shoreMode').hidden = !window.orderedShores?.[r.id];
+  $('levelPresets').hidden = observed(r) || r.items.length<=3;
   const scaleLabels = $('scale').querySelectorAll('span');
   scaleLabels[0].textContent = observed(r) ? 'Menor superficie observada' : '0 % · Menor llenado';
   scaleLabels[1].textContent = observed(r) ? 'Mayor superficie observada' : '100 % · Mayor llenado';
@@ -154,7 +168,7 @@ function buildContourLegend() {
     for (const o of owner.items) {
       if (!o.contour) continue;
       const group = L.layerGroup();
-      for (const line of o.contour.lines) {
+      for (const line of shorePaths(owner,o)) {
         L.polyline(line.map(point => contourLatLng(point, o.contour.bbox || o.bbox)), {
           color: o.color, weight: 2, opacity: 1, interactive: false,
           smoothFactor: 0, className: 'level-line', pane: 'shorelines'
@@ -202,8 +216,7 @@ function choose(n) {
     p.textContent = observed(r) ? 'Observación satelital por fecha. Sin porcentaje de volumen confirmado.' : 'Dato semanal ' + o.hydroDate + '. Desfase ' + o.offset + ' días. Serie provisional.';
     image.src = o.src; image.loading = 'lazy'; article.append(h, p, image); $('print').append(article);
   }
-  buildContourLegend();
-  $('mapstatus').textContent = (levelGroups.length ? 'Contornos automáticos provisionales: revisar sombras, vegetación y zonas estrechas.' : 'Todavía no hay contornos calculados.') + (r.frameNote ? ' ' + r.frameNote : '');
+  $('mapstatus').textContent = (r.items.some(item => item.contour) ? 'Contornos automáticos provisionales. Revisar sombras, vegetación y zonas estrechas.' : 'Todavía no hay contornos calculados.') + (r.frameNote ? ' ' + r.frameNote : '');
   // Quitar límites del embalse anterior antes de centrar el nuevo.
   atlasMap.setMaxBounds(null);
   if (!keepView) reset();
@@ -213,6 +226,25 @@ function choose(n) {
 }
 $('slider').oninput = e => show(e.target.value);
 $('background').onchange = () => back();
+$('ordered').onchange = () => {
+  for (const {group} of levelGroups) atlasMap.removeLayer(group);
+  levelGroups = []; $('legend').replaceChildren();
+  buildContourLegend(); refreshContours();
+};
+function showLevelPreset(sparse) {
+  const available = levelGroups.filter(level => level.input && !level.input.disabled);
+  const last = available.length - 1;
+  for (const [index, level] of available.entries()) {
+    const show = !sparse || [0, Math.round(last / 2), last].includes(index);
+    level.input.checked = show;
+    contourPreferences.set(level.ownerId + '/' + level.date, show);
+  }
+  $('allContours').checked = true;
+  refreshContours();
+}
+$('sparseLevels').onclick = () => showLevelPreset(true);
+$('fullLevels').onclick = () => showLevelPreset(false);
+atlasMap.on('zoomend', () => {if (r) refreshContours();});
 $('labelsToggle').onchange = updateLabels;
 $('allContours').onchange = $('contourOpacity').oninput = refreshContours;
 $('in').onclick = () => atlasMap.zoomIn();
@@ -239,6 +271,7 @@ function restoreMapLink() {
   if (isHistorical(background) || Object.prototype.hasOwnProperty.call(providers, background)) $('background').value = background;
   $('labelsToggle').checked = params.get('nombres') !== '0';
   $('allContours').checked = params.get('contornos') !== '0';
+  $('ordered').checked = params.get('ordenar') !== '0';
   if (params.has('intensidad') && /^(?:[0-9]|[1-9][0-9]|100)$/.test(params.get('intensidad'))) {
     $('contourOpacity').value = params.get('intensidad');
   }
@@ -269,6 +302,7 @@ $('shareMap').onclick = () => {
   });
   if (!$('labelsToggle').checked) url.searchParams.set('nombres', '0');
   if (!$('allContours').checked) url.searchParams.set('contornos', '0');
+  if (!$('ordered').checked) url.searchParams.set('ordenar', '0');
   if ($('contourOpacity').value !== '100') url.searchParams.set('intensidad', $('contourOpacity').value);
   for (const item of r.items) {
     if (contourPreferences.get(r.id + '/' + item.date) === false) url.searchParams.append('ocultar', item.date);

@@ -1,4 +1,4 @@
-// IGN/CNIG · Mapa Ciudadano del Sistema Cartográfico Nacional, estilo Topo.
+﻿// IGN/CNIG · Mapa Ciudadano del Sistema Cartográfico Nacional, estilo Topo.
 // Leaflet controla los gestos. MapLibre dibuja en un panel sin eventos.
 (() => {
   if (!window.maplibregl || !window.ignTopo || !r) return;
@@ -37,8 +37,13 @@
     layout: {'line-cap': 'round', 'line-join': 'round'},
     paint: {'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-opacity': ['get', 'opacity']}};
   const empty = {type: 'FeatureCollection', features: []};
-  style.sources.orillas = {type: 'geojson', data: empty, tolerance: 0.25, maxzoom: 18};
-  style.layers = [...terrain, lines, ...symbols];
+  style.sources.orillas = {type: 'geojson', data: empty, tolerance: 0.05, maxzoom: 18};
+  const lineHalo={...lines,id:'orillas-halo',paint:{
+    'line-color':'#152238',
+    'line-width':['+', ['get','width'], .8],
+    'line-opacity':['*', ['get','opacity'], .32]
+  }};
+  style.layers = [...terrain, lineHalo, lines, ...symbols];
   let gl;
   let loaded = false;
   let failed = false;
@@ -124,6 +129,7 @@
     for (const layer of terrain) visibility(layer, topo || (enabled && roads.has(layer.id)));
     for (const layer of symbols) visibility(layer, enabled && labels);
     visibility(lines, topo);
+    visibility(lineHalo, topo);
     if (topo) refreshLines();
     else gl.getSource('orillas').setData(empty);
     if (enabled) sync();

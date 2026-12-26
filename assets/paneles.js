@@ -1,4 +1,4 @@
-const panelNames = {layers: 'Capas', photo: 'Fotos por nivel', history: 'Histórico de llenado', recent: 'Nivel y tiempo', method: 'Cómo se hace'};
+﻿const panelNames = {layers: 'Capas', photo: 'Fotos por nivel', history: 'Histórico de llenado', recent: 'Tiempo', level: 'Nivel', fish: 'Pesca', method: 'Cómo se hace'};
 const panelButtons = [...document.querySelectorAll('.tabs button')];
 let currentPanel = null;
 let historyRequest;
@@ -12,26 +12,32 @@ function openPanel(name, focus = true) {
   if (previous === 'photo' && name !== 'photo') stopPlayback();
   for (const button of panelButtons) {
     const key = button.dataset.panel;
-    $(key + 'Section').hidden = key !== name;
     button.setAttribute('aria-expanded', String(key === name));
   }
+  for (const key of Object.keys(panelNames)) $(key + 'Section').hidden = key !== name;
+  $('levelButton').setAttribute('aria-expanded',String(name === 'level'));
+  if (name && name !== 'layers') document.dispatchEvent(new Event('closewind'));
   $('panel').hidden = !name;
   $('panelBody').scrollTop = 0;
   if (name) {
     $('panelTitle').textContent = panelNames[name];
     if (name === 'history') renderHistory();
     if (name === 'recent') renderRecent();
+    if (name === 'level') renderLevel();
+    if (name === 'fish') renderForage(r);
     if (name === 'method') loadMethod();
   }
   if (!focus) return;
   if (name) $('closePanel').focus({preventScroll: true});
-  else panelButtons.find(button => button.dataset.panel === previous)?.focus({preventScroll: true});
+  else (previous === 'level' ? $('levelButton') : previous === 'recent' ? $('weatherToggle') :
+    panelButtons.find(button => button.dataset.panel === previous))?.focus({preventScroll: true});
 }
 
 for (const button of panelButtons) {
   button.onclick = () => openPanel(currentPanel === button.dataset.panel ? null : button.dataset.panel);
 }
 $('closePanel').onclick = () => openPanel(null);
+$('levelButton').onclick = () => openPanel(currentPanel === 'level' ? null : 'level');
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && currentPanel) openPanel(null);
 });
@@ -43,6 +49,8 @@ $('photoOnMap').onclick = () => {
 document.addEventListener('reservoirchange', () => {
   if (currentPanel === 'history') renderHistory();
   if (currentPanel === 'recent') renderRecent();
+  if (currentPanel === 'level') renderLevel();
+  if (currentPanel === 'fish') renderForage(r);
 });
 
 function loadMethod() {
@@ -199,6 +207,7 @@ const weatherPastDays = 2;
 let recentRender = 0;
 
 function setShore(item) {
+  if (item) document.dispatchEvent(new Event('closewind'));
   highlightedShore = item?.date ?? null;
   $('shoreBadge').hidden = !item;
   if (item) $('shoreBadge').textContent = 'Orilla aprox. · ' + item.label + ' %  ×';
@@ -249,7 +258,8 @@ function getForecast(reservoir) {
   const center = boundsOf(reservoir.items[0].bbox).getCenter();
   const params = new URLSearchParams({
     latitude: lat ?? center.lat, longitude: lon ?? center.lng, timezone: 'auto', forecast_days: '4', past_days: weatherPastDays,
-    hourly: 'weather_code,is_day,temperature_2m,precipitation_probability,precipitation,sunshine_duration',
+    current: 'wind_speed_10m,wind_direction_10m',
+    hourly: 'weather_code,is_day,temperature_2m,precipitation_probability,precipitation,sunshine_duration,wind_speed_10m,wind_direction_10m',
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant'
   });
   const controller = new AbortController();
@@ -310,10 +320,98 @@ function weatherIcon(code, daylight = true) {
   return icon;
 }
 
+const compassName = angle => ['N','NE','E','SE','S','SO','O','NO'][Math.round(angle/45)%8];
+function windStats(hourly,now,hours) {
+  if (!now || !hourly?.time) return null;
+  const end = hourly.time.findIndex(t => t >= now.slice(0,13)+':00');
+  if (end < hours) return null;
+  let east=0, north=0, sum=0, totalWeight=0;
+  for (let j=end-hours;j<end;j++) {
+    const speed=hourly.wind_speed_10m?.[j], from=hourly.wind_direction_10m?.[j];
+    if (!Number.isFinite(speed) || speed<0 || (speed && !Number.isFinite(from))) return null;
+    if (!speed) continue;
+    const a=from*Math.PI/180;
+    const age = end - j;
+    const recency = age<=3 ? 1 : age<=6 ? .8 : age<=12 ? .6 : age<=24 ? .3 : .1;
+    const weight = speed * speed * recency;
+    east-=weight*Math.sin(a); north-=weight*Math.cos(a);
+    totalWeight+=weight;
+    sum+=speed;
+  }
+  const mean=sum/hours, persistence=totalWeight ? Math.hypot(east,north)/totalWeight : 0;
+  const angle=(Math.atan2(east,north)*180/Math.PI+360)%360;
+  return {mean,persistence,angle};
+}
+function renderWind(hourly,now) {
+  const box=$('windSummary');
+  const draw=hours=>{
+    box.dataset.hours=hours;
+    const stats=windStats(hourly,now,hours);
+    box.replaceChildren();
+    const head=document.createElement('header');
+    head.innerHTML='<strong>Viento reciente</strong>';
+    for (const n of [12,24,48]) {
+      const b=document.createElement('button');
+      b.type='button'; b.textContent=n+' h'; b.setAttribute('aria-pressed',String(n===hours));
+      b.onclick=()=>{draw(n);box.querySelector('[aria-pressed=true]').focus({preventScroll:true});};
+      head.append(b);
+    }
+    box.append(head);
+    if (!stats) { box.append('Faltan datos horarios para este intervalo.'); return; }
+    const {mean,persistence,angle}=stats;
+    const calm=mean<2, variable=persistence<.55;
+    const toward=compassName(angle);
+    const row=document.createElement('div');
+    row.className='wind-row';
+    const rose=document.createElement('span');
+    rose.className='wind-rose';rose.setAttribute('aria-hidden','true');
+    rose.textContent=calm || variable ? '·' : '↑';
+    if (!calm && !variable) rose.style.transform='rotate('+angle+'deg)';
+    const info=document.createElement('div'), title=document.createElement('strong');
+    title.textContent=calm ? 'Viento muy flojo' : variable ? 'Dirección variable' :
+      'Del '+compassName((angle+180)%360)+' hacia el '+toward;
+    info.append(title,document.createElement('br'),mean.toLocaleString('es-ES',{maximumFractionDigits:1})+
+      ' km/h de media'+(calm || variable ? '' : ' · '+(persistence>=.8?'rumbo estable':'rumbo moderadamente estable')));
+    row.append(rose,info);
+    const tip=document.createElement('p');
+    tip.textContent=calm || variable ? 'El viento da pocas pistas para elegir orilla.' :
+      'Prueba a comparar una orilla expuesta hacia la que sopla el viento ('+toward+') con una recula resguardada. Busca actividad en superficie.';
+    const more=document.createElement('details');
+    more.innerHTML='<summary>Cómo leer la flecha</summary>Indica hacia dónde sopla el viento a 10 m. Usamos las horas completas anteriores y ponderamos el rumbo por la velocidad al cuadrado y la antigüedad. La velocidad mostrada es la media simple. La constancia mide cuánto coinciden los rumbos ponderados. La exposición combina el recorrido sobre el agua y la orientación de la orilla más cercana al llenado registrado. Se calcula en el rumbo medio y a 15° a ambos lados. El degradado representa una estimación relativa de la exposición. Si cambia mucho, ocultamos la flecha. El viento puede concentrar plancton en superficie, pero las corrientes y el relieve local influyen. Es una estimación del modelo en un punto del embalse. <a target="_blank" rel="noopener" href="https://doi.org/10.1002/lno.12158">Estudio sobre viento y plancton</a>';
+    box.append(row,tip,more);
+  };
+  draw(Number($('windMap').dataset.hours || 12));
+}
+
+const foodRecords = {
+  'cijara':['Alburno','Turismo La Siberia','https://turismolasiberia.juntaex.es/embalse-del-cijara'],
+  'orellana':['Cangrejo rojo','Turismo La Siberia','https://turismolasiberia.juntaex.es/embalse-de-orellana'],
+  'gasset':['Alburno','Hay Pesca · 2017','https://haypesca.blogspot.com/2017/01/embalse-de-gasset-ciudad-real.html'],
+  'mequinenza-v2':['Alburno','Guía Repsol','https://www.guiarepsol.com/es/viajar/vamos-de-excursion/ribera-mana-mar-de-aragon/'],
+  'penarroya':['Alburno','Sedal','https://sedal.app/pesca/embalse-de-penarroya-ciudad-real']
+};
+function renderForage(owner) {
+  const region=$('forageInfo'), record=foodRecords[owner.id];
+  region.textContent='Todavía no tenemos referencias locales suficientes sobre las presas de este embalse.';
+  if (!record) return;
+  const [species,source,url]=record;
+  const fish=species==='Alburno';
+  const local=document.createElement('a'), habitat=document.createElement('a');
+  local.href=url; local.textContent=source;
+  habitat.href=fish ? 'https://conocimientoabierto.carm.es/jspui/bitstream/20.500.11914/2285/1/Manual%20de%20especies%20Exoticas.pdf#page=52' :
+    'https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/conservacion-de-especies/procambarus_clarkii_2013_tcm30-69907.pdf';
+  habitat.textContent='Hábitat';
+  for (const a of [local,habitat]) {a.target='_blank'; a.rel='noopener';}
+  region.textContent=species+' · '+(fish ? 'Suele formar bancos cerca de la superficie. Fíjate en destellos y pequeñas ondas agrupadas.' :
+    'Suele refugiarse en fondos blandos donde puede excavar galerías. Busca indicios en los márgenes de barro.');
+  region.append(document.createElement('p'),'Es una presa posible citada en la zona. Se desconoce su abundancia y ubicación actual.',document.createElement('br'),local,' · ',habitat);
+}
+
 async function loadRecentWeather(reservoir, active) {
   try {
-    const {daily, hourly} = await getForecast(reservoir);
+    const {daily, hourly, current} = await getForecast(reservoir);
     if (!active()) return;
+    renderWind(hourly,current?.time);
     const cards = daily.time.map((date, index) => {
       const card = document.createElement('div');
       card.className = 'weather-day';
@@ -321,12 +419,12 @@ async function loadRecentWeather(reservoir, active) {
       day.textContent = (index === weatherPastDays ? 'Hoy · ' : '') + forecastDay.format(new Date(timeOf(date)));
       const measure = (key, unit) => weatherMeasure(daily, index, key, unit);
       const degrees = daily.wind_direction_10m_dominant?.[index];
-      const compass = Number.isFinite(degrees) ? ' ' + ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(degrees / 45) % 8] : '';
+      const compass = Number.isFinite(degrees) ? ' · del ' + compassName(degrees) : '';
       card.append(day, weatherIcon(daily.weather_code?.[index]));
       for (const label of [
         measure('temperature_2m_max', '°') + ' / ' + measure('temperature_2m_min', '°'),
         (index < weatherPastDays ? 'Lluvia ' : 'Lluvia ' + measure('precipitation_probability_max', ' %') + ' · ') + measure('precipitation_sum', ' mm'),
-        'Viento ' + measure('wind_speed_10m_max', ' km/h') + compass,
+        'Máx. ' + measure('wind_speed_10m_max', ' km/h') + compass,
         'Rachas ' + measure('wind_gusts_10m_max', ' km/h')
       ]) {
         const detail = document.createElement('span');
@@ -387,6 +485,13 @@ function hourlyWeatherCard(hourly, index, mode) {
     sun.textContent = Number.isFinite(sunlight) ? '☀ ' + Math.round(sunlight / 60) + ' min' : '☀ —';
     sun.title = 'Minutos de sol en la hora anterior';
     card.append(detail, sun);
+    const from=hourly.wind_direction_10m?.[index];
+    if (Number.isFinite(from) && Number.isFinite(hourly.wind_speed_10m?.[index])) {
+      const wind=document.createElement('span');
+      wind.textContent=weatherMeasure(hourly,index,'wind_speed_10m',' km/h')+' → '+compassName((from+180)%360);
+      wind.title='Velocidad y destino del viento';
+      card.append(wind);
+    }
   }
   return card;
 }
@@ -443,13 +548,63 @@ function renderRecent() {
   const generation = ++recentRender;
   const reservoir = r;
   const active = () => generation === recentRender && currentPanel === 'recent' && r === reservoir;
+  $('recentWeather').textContent = 'Cargando previsión…';
+  $('windSummary').replaceChildren();
+  loadRecentWeather(reservoir, active);
+}
+
+function renderLevel() {
+  const generation = ++recentRender;
+  const reservoir = r;
   $('recentLevel').textContent = 'Cargando registro…';
   $('recentSource').textContent = '';
   $('highlightShore').hidden = true;
-  $('recentWeather').textContent = 'Cargando previsión…';
-  loadRecentWater(reservoir, active);
-  loadRecentWeather(reservoir, active);
+  loadRecentWater(reservoir, () => generation === recentRender && currentPanel === 'level' && r === reservoir);
 }
+
+function summaryCard(button, label, icon, value, title) {
+  const badge=document.createElement('span');
+  badge.className='summary-icon';
+  badge.setAttribute('aria-hidden','true');
+  badge.append(icon);
+  const body=document.createElement('span');
+  body.className='summary-content';
+  const name=document.createElement('strong');
+  name.textContent=label;
+  const detail=document.createElement('span');
+  detail.append(value);
+  body.append(name,detail);
+  const chevron=document.createElement('span');
+  chevron.className='summary-chevron';
+  chevron.setAttribute('aria-hidden','true');
+  button.replaceChildren(badge,body,chevron);
+  if (title) button.title=title;
+}
+
+async function updateLevelButton() {
+  const owner=r, button=$('levelButton');
+  latestShoreDate=null;
+  refreshContours();
+  summaryCard(button,'Nivel','💧','Consultando…');
+  try {
+    const rows=(await loadHistory())[owner.id]?.rows;
+    if (owner!==r) return;
+    const percent=rows?.at(-1)?.[1];
+    if (Number.isFinite(percent)) {
+      latestShoreDate=owner.items.filter(item=>item.contour?.lines.length && Number.isFinite(item.percent))
+        .reduce((best,item)=>!best || Math.abs(item.percent-percent)<Math.abs(best.percent-percent) ? item : best,null)?.date;
+      refreshContours();
+    }
+    const previous=rows?.at(-2)?.[1];
+    const change=Number.isFinite(previous) ? Math.round((percent-previous)*10)/10 : 0;
+    const trend=change ? ' · '+(change>0?'↑ +':'↓ ')+recentNumber.format(change)+' pts' : '';
+    summaryCard(button,'Nivel','💧',Number.isFinite(percent) ? recentNumber.format(percent)+' %'+trend : 'Sin serie');
+  } catch {
+    if (owner===r) summaryCard(button,'Nivel','💧','Ver datos');
+  }
+}
+document.addEventListener('reservoirchange',updateLevelButton);
+updateLevelButton();
 
 let weatherVisible = false;
 let weatherPeekRender = 0;
@@ -459,7 +614,8 @@ async function renderWeatherPeek() {
   const detailOpen = currentPanel === 'recent';
   $('weatherStrip').hidden = detailOpen;
   $('weatherPeek').hidden = !weatherVisible || detailOpen;
-  $('weatherToggle').textContent = weatherVisible ? '×' : '⛅ Tiempo';
+  if (weatherVisible) $('weatherToggle').textContent = '×';
+  else renderWeatherButton();
   const label = weatherVisible ? 'Ocultar tiempo' : 'Mostrar tiempo';
   $('weatherToggle').title = label;
   $('weatherToggle').setAttribute('aria-label', label);
@@ -526,7 +682,32 @@ async function renderWeatherPeek() {
   }
 }
 
-$('weatherPeek').onclick = () => openPanel(currentPanel === 'recent' ? null : 'recent');
+function renderWeatherButton(daily) {
+  const button=$('weatherToggle');
+  if (daily) button.forecastSummary=daily;
+  if (weatherVisible) return;
+  daily=button.forecastSummary;
+  if (daily?.time?.[weatherPastDays]) {
+    const idx=weatherPastDays;
+    const [icon]=weatherSymbol(daily.weather_code?.[idx]);
+    const [phaseIcon,phaseName]=moonPhase(daily.time[idx]);
+    const summary=document.createDocumentFragment(), moon=document.createElement('span');
+    moon.setAttribute('role','img');
+    moon.setAttribute('aria-label',phaseName);
+    moon.title=phaseName;
+    moon.textContent=phaseIcon;
+    summary.append(weatherMeasure(daily,idx,'temperature_2m_max','°')+' · 💧'+
+      weatherMeasure(daily,idx,'precipitation_probability_max',' %')+' · ',moon);
+    summaryCard(button,'Tiempo',icon,summary,'Abrir tiempo · máxima de hoy, lluvia y '+phaseName.toLowerCase());
+  } else {
+    summaryCard(button,'Tiempo','⛅','Ver previsión');
+  }
+}
+document.addEventListener('reservoirchange',()=>{delete $('weatherToggle').forecastSummary;renderWeatherButton();});
+$('weatherPeek').onclick = () => {
+  weatherVisible = false;
+  openPanel('recent');
+};
 $('weatherToggle').onclick = () => {
   weatherVisible = !weatherVisible;
   renderWeatherPeek();
@@ -541,3 +722,5 @@ if (typeof ResizeObserver === 'function') {
   stripSize.observe(strip);
 }
 renderWeatherPeek();
+
+

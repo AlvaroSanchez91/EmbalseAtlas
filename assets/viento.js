@@ -1,0 +1,279 @@
+﻿// Las coordenadas de las orillas están en Web Mercator, con Y creciente hacia el sur.
+// Al recorrer el contorno ordenado, el agua queda a la derecha, también en las islas.
+function windExposure(paths, width, height, bearing) {
+  const edges = [];
+  for (const path of paths) {
+    const points = path.map(([x,y]) => [x * width,y * height]);
+    const first = points[0], last = points.at(-1);
+    // Nunca cerrar artificialmente un brazo que sale de la imagen.
+    if (Math.hypot(first[0]-last[0],first[1]-last[1]) < 100) points.push(first);
+    for (let j=1;j<points.length;j++) {
+      const [x,y]=points[j-1], [xx,yy]=points[j];
+      const length=Math.hypot(xx-x,yy-y);
+      if (length>0) edges.push({x,y,xx,yy,length,score:0,part:j===1});
+    }
+  }
+  // En cada dirección se proyecta el contorno sobre dos ejes, paralelo y transversal.
+  // El primer corte aguas arriba limita el recorrido libre, incluso detrás de una isla.
+  for (const offset of [-15,0,15]) {
+    const angle=(bearing+offset)*Math.PI/180;
+    const dx=Math.sin(angle), dy=-Math.cos(angle);
+    const bins=new Map();
+    for (const e of edges) {
+      e.u=e.x*dx+e.y*dy;
+      e.v=e.y*dx-e.x*dy;
+      e.du=(e.xx-e.x)*dx+(e.yy-e.y)*dy;
+      e.dv=(e.yy-e.y)*dx-(e.xx-e.x)*dy;
+      if (e.dv>=0) continue;
+      for (let bin=Math.floor((e.v+e.dv)/25);bin<=Math.floor(e.v/25);bin++) {
+        if (!bins.has(bin)) bins.set(bin,[]);
+        bins.get(bin).push(e);
+      }
+    }
+    for (const e of edges) {
+      if (e.dv<=0) continue;
+      const v=e.v+e.dv/2, u=e.u+e.du/2;
+      let distance=Infinity;
+      for (const other of bins.get(Math.floor(v/25)) || []) {
+        const t=(v-other.v)/other.dv;
+        if (t<0 || t>=1) continue;
+        const gap=u-other.u-other.du*t;
+        if (gap>0) distance=Math.min(distance,gap);
+      }
+      if (Number.isFinite(distance)) {
+        e.score+=distance*(e.dv/e.length)*(offset===0 ? .5 : .25);
+        if (offset===0 && distance>160) {
+          e.arrow=[(e.x+e.xx)/2-dx*distance/2,(e.y+e.yy)/2-dy*distance/2];
+        }
+      }
+    }
+  }
+  return edges;
+}
+
+(() => {
+  const holder=$('windMap'), button=$('windButton'), options=$('windOptions');
+  const periods=[...$('windPeriods').children];
+  const ramp=[[27,190,195],[245,216,85],[255,146,69],[249,73,100]];
+  const stops=[0,220,500,1100];
+  const colors=Array.from({length:25},(_,index)=>{
+    const position=index/8, lower=Math.min(2,Math.floor(position));
+    const amount=position-lower;
+    return ramp[lower].map((channel,j)=>Math.round(channel+(ramp[lower+1][j]-channel)*amount)).join(',');
+  });
+  function colorBin(score) {
+    const stop=stops.findIndex(value=>score<value);
+    if (stop<0) return colors.length-1;
+    return Math.round(8*(stop-1+(score-stops[stop-1])/(stops[stop]-stops[stop-1])));
+  }
+  const pane=atlasMap.createPane('exposure');
+  Object.assign(pane.style,{zIndex:455,pointerEvents:'none'});
+  const renderer=L.canvas({pane:'exposure',padding:.35});
+  const layer=L.layerGroup().addTo(atlasMap);
+  let forecast, hours=12, version=0, forecastVersion=0, enabled=false;
+
+  function clearLayer() {
+    layer.clearLayers();
+    if (!$('windKey').hidden) {
+      $('windKey').hidden=true;
+      refreshContours();
+    }
+  }
+
+  function addWaterGlow(paths,width,height,bounds,groups) {
+    // Los contornos abiertos se dibujan como líneas. Cerrarlos podría teñir tierra.
+    const rings=paths.filter(path=>{
+      const [x,y]=path[0], [xx,yy]=path.at(-1);
+      return Math.hypot((xx-x)*width,(yy-y)*height)<100;
+    });
+    if (!rings.length) return;
+    const canvas=document.createElement('canvas'), size=1600/Math.max(width,height);
+    canvas.width=Math.ceil(width*size);
+    canvas.height=Math.ceil(height*size);
+    const ctx=canvas.getContext('2d');
+    const pathOnCanvas=lines=>{
+      ctx.beginPath();
+      for (const line of lines) {
+        ctx.moveTo(line[0][0]*canvas.width,line[0][1]*canvas.height);
+        for (const [x,y] of line.slice(1)) ctx.lineTo(x*canvas.width,y*canvas.height);
+      }
+    };
+    pathOnCanvas(rings);
+    ctx.clip('evenodd');
+    ctx.lineJoin='round';
+    ctx.lineCap='round';
+    // Pintar de ancho a estrecho concentra el color en la orilla.
+    for (const [width,alpha] of [[37,.045],[28,.065],[20,.10],[12,.15],[6,.20]]) {
+      ctx.lineWidth=width;
+      groups.forEach((lines,index)=>{
+        if (!lines.length) return;
+        ctx.strokeStyle='rgba('+colors[index]+','+(alpha*(.55+.45*index/24))+')';
+        pathOnCanvas(lines);
+        ctx.stroke();
+      });
+    }
+    L.imageOverlay(canvas.toDataURL(),bounds,{pane:'exposure',interactive:false,alt:''}).addTo(layer);
+  }
+
+  function paint(item,angle) {
+    const bbox=item.contour.bbox || item.bbox;
+    const bounds=boundsOf(bbox);
+    const nw=L.CRS.EPSG3857.project(bounds.getNorthWest());
+    const se=L.CRS.EPSG3857.project(bounds.getSouthEast());
+    const factor=Math.cos(bounds.getCenter().lat*Math.PI/180);
+    const width=(se.x-nw.x)*factor, height=(nw.y-se.y)*factor;
+    const shores=shorePaths(r,item,true);
+    const edges=windExposure(shores,width,height,angle);
+    // Atenuar los cambios de orientación de uno o dos píxeles de la orilla.
+    // Promediar 50 m hacia cada lado, sin saltar de un contorno a otro.
+    for (const [j,edge] of edges.entries()) {
+      let total=edge.length, sum=edge.score*total;
+      for (const step of [-1,1]) {
+        let remaining=50;
+        for (let k=j+step;remaining>0 && edges[k];k+=step) {
+          if (edges[Math.max(k,k-step)].part) break;
+          const length=Math.min(remaining,edges[k].length);
+          sum+=length*edges[k].score;
+          total+=length;
+          remaining-=length;
+        }
+      }
+      edge.smoothed=sum/total;
+    }
+    const groups=colors.map(()=>[]);
+    let previous=-1, line;
+    for (const edge of edges) {
+      const grade=colorBin(edge.smoothed);
+      if (edge.part || grade!==previous) {
+        line=[[edge.x/width,edge.y/height]];
+        groups[grade].push(line);
+      }
+      line.push([edge.xx/width,edge.yy/height]);
+      previous=grade;
+    }
+    addWaterGlow(shores,width,height,bounds,groups);
+    for (const [grade,paths] of groups.entries()) {
+      if (paths.length) L.polyline(paths.map(line=>line.map(point=>contourLatLng(point,bbox))),{
+        renderer,pane:'exposure',interactive:false,opacity:.85,
+        weight:Math.min(4,Math.max(1.7,atlasMap.getZoom()-9)),color:'rgb('+colors[grade]+')',smoothFactor:.35}).addTo(layer);
+    }
+    const arrows=[];
+    const separation=Math.max(width,height)/5;
+    for (const {arrow} of edges) {
+      if (!arrow || arrows.some(point=>Math.hypot(point[0]-arrow[0],point[1]-arrow[1])<separation)) continue;
+      arrows.push(arrow);
+      const glyph=document.createElement('span');
+      const movingArrow=document.createElement('i');
+      movingArrow.textContent='↑';
+      glyph.append(movingArrow);
+      glyph.style.transform='rotate('+angle+'deg)';
+      L.marker(contourLatLng([arrow[0]/width,arrow[1]/height],bbox),{
+        pane:'exposure', interactive:false, keyboard:false,
+        icon:L.divIcon({className:'wind-arrow-on-map',html:glyph,iconSize:[24,24]})
+      }).addTo(layer);
+      if (arrows.length>=8) break;
+    }
+    $('windKey').hidden=false;
+    refreshContours();
+  }
+
+  function renderButton(stats) {
+    const open=!options.hidden;
+    button.setAttribute('aria-expanded',String(open));
+    button.dataset.windActive=String(enabled);
+    const arrow=document.createElement('span');
+    const stable=stats && stats.mean>=2 && stats.persistence>=.55;
+    arrow.textContent=stable ? '↑' : '≈';
+    if (stable) arrow.style.transform='rotate('+stats.angle+'deg)';
+    const desc=stats ? (stable ? compassName(stats.angle) : stats.mean<2 ? 'Calma' : 'Variable')+
+      ' · '+recentNumber.format(stats.mean)+' km/h · '+hours+' h' : 'Ver exposición';
+    summaryCard(button,'Viento',arrow,desc,'Viento medio de las últimas '+hours+' horas. La flecha apunta hacia donde sopla.');
+    return stable;
+  }
+
+  async function render() {
+    const ticket=++version;
+    clearLayer();
+    holder.dataset.hours=hours;
+    periods.forEach((b,j)=>b.setAttribute('aria-pressed',String([12,24,48][j]===hours)));
+    const info=$('windInfo');
+    info.textContent='Calculando…';
+    const stats=windStats(forecast?.hourly,forecast?.current?.time,hours);
+    const stable=renderButton(stats);
+    if (!enabled) return;
+    if (!stats) {info.textContent='Faltan datos de viento. Vuelve a abrir para reintentar.';return;}
+    if (!stable) {info.textContent='Viento flojo o cambiante. Prueba otro intervalo.';return;}
+    if (!window.orderedShores?.[r.id]) {info.textContent='Falta una orilla asociada al llenado.';return;}
+    try {
+      const history=(await loadHistory())[r.id];
+      if (ticket!==version) return;
+      const [date,percent]=history.rows.at(-1);
+      const item=r.items.filter(o=>Number.isFinite(o.percent) && o.contour?.lines.length)
+        .sort((a,b)=>Math.abs(a.percent-percent)-Math.abs(b.percent-percent))[0];
+      if (!item || !Number.isFinite(percent)) throw new Error('Sin volumen');
+      paint(item,stats.angle);
+      info.textContent='Hacia el '+compassName(stats.angle)+' · constancia '+Math.round(100*stats.persistence)+' %';
+      info.append(document.createElement('br'),'Orilla ≈ '+item.label+' % · '+date.split('-').reverse().join('/'));
+    } catch {
+      if (ticket===version) info.textContent='Orilla de referencia no disponible.';
+    }
+  }
+
+  async function update() {
+    const ticket=++forecastVersion;
+    const owner=r;
+    try {
+      const data=await getForecast(owner);
+      if (ticket===forecastVersion) {forecast=data;renderWeatherButton(data.daily);render();}
+    } catch {
+      if (ticket===forecastVersion) {forecast=null;render();}
+    }
+  }
+
+  function close() {
+    if (!enabled) return;
+    enabled=false;
+    options.hidden=true;
+    render();
+  }
+  button.onclick=()=>{
+    if (!options.hidden) {
+      options.hidden=true;
+      renderButton(windStats(forecast?.hourly,forecast?.current?.time,hours));
+      return;
+    }
+    if (currentPanel) openPanel(null);
+    if (highlightedShore) setShore(null);
+    options.hidden=false;
+    if (!enabled) {enabled=true;render();}
+    else renderButton(windStats(forecast?.hourly,forecast?.current?.time,hours));
+    if (!forecast || Date.now()-forecastCache.get(r.id)?.started>=1800000) update();
+  };
+  periods.forEach((b,j)=>b.onclick=()=>{hours=[12,24,48][j];render();});
+  $('windOff').onclick=()=>{close();button.focus();};
+  $('windDetails').onclick=()=>{
+    close();
+    openPanel('recent');
+    getForecast(r).then(()=>{
+      if (currentPanel!=='recent') return;
+      $('windSummary').querySelector('details')?.setAttribute('open','');
+      $('windSummary').scrollIntoView({block:'start'});
+    }).catch(()=>{});
+  };
+  $('fishWind').onclick=()=>button.click();
+  document.addEventListener('closewind',close);
+  document.addEventListener('reservoirchange',()=>{
+    forecast=null;
+    enabled=false;
+    options.hidden=true;
+    render();
+    update();
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape') close();});
+  $('weatherToggle').addEventListener('click',close);
+  $('measure').addEventListener('click',close);
+  atlasMap.on('zoomend',()=>layer.eachLayer(line=>line.setStyle?.({weight:Math.min(4,Math.max(1.7,atlasMap.getZoom()-9))})));
+  document.addEventListener('visibilitychange',()=>{if (!document.hidden) update();});
+  setInterval(()=>{if (!document.hidden) update();},30*60*1000);
+  update();
+})();
