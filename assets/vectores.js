@@ -43,7 +43,13 @@
     'line-width':['+', ['get','width'], .8],
     'line-opacity':['*', ['get','opacity'], .32]
   }};
-  style.layers = [...terrain, lineHalo, lines, ...symbols];
+  // Mantener el orden del IGN e insertar las orillas entre el fondo y las
+  // infraestructuras. Así se ven también los bordes de vías y presas.
+  const firstInfrastructure = terrain.findIndex(layer => layer.id === 'aerodromo_pol');
+  const shorePosition = firstInfrastructure < 0
+    ? terrain.findIndex(layer => roads.has(layer.id)) : firstInfrastructure;
+  const position = shorePosition < 0 ? terrain.length : shorePosition;
+  style.layers = [...terrain.slice(0, position), lineHalo, lines, ...terrain.slice(position), ...symbols];
   let gl;
   let loaded = false;
   let failed = false;
