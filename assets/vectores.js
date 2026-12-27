@@ -52,6 +52,23 @@
   let timer;
   const geometries = new WeakMap();
   let coverage;
+  let windRaster;
+  function setWindRaster(raster) {
+    windRaster = raster;
+    if (!loaded || failed) return;
+    const source = gl.getSource('wind-exposure');
+    if (!raster) {
+      if (source) gl.removeLayer('wind-exposure').removeSource('wind-exposure');
+      return;
+    }
+    if (source) source.updateImage(raster);
+    else {
+      gl.addSource('wind-exposure', {type: 'image', ...raster});
+      gl.addLayer({id:'wind-exposure', type:'raster', source:'wind-exposure',
+        paint:{'raster-fade-duration':0}}, 'orillas-halo');
+    }
+    gl.setLayoutProperty('wind-exposure', 'visibility', activeBackground === 'topo' ? 'visible' : 'none');
+  }
   function resize() {
     const size = atlasMap.getSize();
     container.style.width = size.x + 'px';
@@ -130,6 +147,7 @@
     for (const layer of symbols) visibility(layer, enabled && labels);
     visibility(lines, topo);
     visibility(lineHalo, topo);
+    if (windRaster) gl.setLayoutProperty('wind-exposure', 'visibility', topo ? 'visible' : 'none');
     if (topo) refreshLines();
     else gl.getSource('orillas').setData(empty);
     if (enabled) sync();
@@ -145,7 +163,7 @@
     gl.getCanvas().style.display = 'block';
     gl.getCanvas().addEventListener('webglcontextlost', fallback, {once: true});
     atlasMap.on('move', sync).on('resize', resize).on('moveend', checkCoverage);
-    window.atlasVectors = {ready: false, update, refreshLines};
+    window.atlasVectors = {ready: false, update, refreshLines, setWindRaster};
     timer = setTimeout(fallback, 15000);
     gl.on('error', event => {
       if (event.sourceId === 'mapaBaseXYZ' || !event.sourceId) {
@@ -157,6 +175,7 @@
       if (failed) return;
       clearTimeout(timer);
       loaded = true;
+      if (window.windRaster) setWindRaster(window.windRaster);
       window.atlasVectors.ready = true;
       updateLabels();
     });

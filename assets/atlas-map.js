@@ -78,6 +78,8 @@ function updateLabels() {
   if (provider?.labels && $('labelsToggle').checked && !window.atlasVectors?.ready) labelsLayer.addTo(atlasMap);
   else if (atlasMap.hasLayer(labelsLayer)) atlasMap.removeLayer(labelsLayer);
   window.atlasVectors?.update();
+  const exposure = atlasMap.getPane('exposure');
+  if (exposure) exposure.style.visibility = activeBackground === 'topo' && window.atlasVectors?.ready ? 'hidden' : '';
 }
 function back(force = false) {
   if (!r) return;
@@ -129,7 +131,9 @@ function refreshContours() {
   // En topografía vectorial, MapLibre vuelve a dibujar las orillas bajo los textos.
   atlasMap.getPane('shorelines').style.zIndex = isHistorical(activeBackground) ? 450 : 380;
   const enabled = $('allContours').checked;
-  const opacity = Number($('contourOpacity').value) / 100 * ($('windKey').hidden ? 1 : .45);
+  const opacity = Number($('contourOpacity').value) / 100;
+  const exposure = atlasMap.getPane('exposure');
+  if (exposure) exposure.style.zIndex = isHistorical(activeBackground) ? 440 : 365;
   const width = Math.min(2.2, Math.max(1, 1 + (atlasMap.getZoom()-12)*.24));
   for (const {group, input, ownerId, date} of levelGroups) {
     const highlighted = ownerId === r.id && date === highlightedShore;

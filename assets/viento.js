@@ -51,6 +51,9 @@ function windExposure(paths, width, height, bearing) {
   return edges;
 }
 
+const fishingPilots = new Set(DATA.filter(owner =>
+  owner.items.some(item => Number.isFinite(item.percent) && window.orderedShores?.[owner.id]?.[item.date]))
+  .map(owner => owner.id));
 (() => {
   const holder=$('windMap'), button=$('windButton'), options=$('windOptions');
   const periods=[...$('windPeriods').children];
@@ -68,26 +71,30 @@ function windExposure(paths, width, height, bearing) {
   }
   const pane=atlasMap.createPane('exposure');
   Object.assign(pane.style,{zIndex:455,pointerEvents:'none'});
-  const renderer=L.canvas({pane:'exposure',padding:.35});
+  const arrowPane=atlasMap.createPane('exposureArrows');
+  Object.assign(arrowPane.style,{zIndex:455,pointerEvents:'none'});
   const layer=L.layerGroup().addTo(atlasMap);
-  let forecast, hours=12, version=0, forecastVersion=0, enabled=false;
+  let forecast, hours=12, version=0, forecastVersion=0, manual=false, fishing=false;
+  let automatic=true;
+  try {automatic=localStorage.getItem('atlasWind')!=='off';} catch {}
 
   function clearLayer() {
     layer.clearLayers();
-    if (!$('windKey').hidden) {
-      $('windKey').hidden=true;
-      refreshContours();
+    if (window.windRaster) {
+      window.windRaster=null;
+      window.atlasVectors?.setWindRaster(null);
     }
+    $('windKey').hidden=true;
   }
 
-  function addWaterGlow(paths,width,height,bounds,groups) {
+  function addWaterGlow(paths,width,height,bounds,groups,subtle) {
     // Los contornos abiertos se dibujan como líneas. Cerrarlos podría teñir tierra.
     const rings=paths.filter(path=>{
       const [x,y]=path[0], [xx,yy]=path.at(-1);
       return Math.hypot((xx-x)*width,(yy-y)*height)<100;
     });
     if (!rings.length) return;
-    const canvas=document.createElement('canvas'), size=1600/Math.max(width,height);
+    const canvas=document.createElement('canvas'), size=1000/Math.max(width,height);
     canvas.width=Math.ceil(width*size);
     canvas.height=Math.ceil(height*size);
     const ctx=canvas.getContext('2d');
@@ -103,19 +110,25 @@ function windExposure(paths, width, height, bearing) {
     ctx.lineJoin='round';
     ctx.lineCap='round';
     // Pintar de ancho a estrecho concentra el color en la orilla.
-    for (const [width,alpha] of [[37,.045],[28,.065],[20,.10],[12,.15],[6,.20]]) {
+    for (const [width,alpha] of [[22,.04],[15,.07],[9,.13],[4,.20]]) {
       ctx.lineWidth=width;
       groups.forEach((lines,index)=>{
         if (!lines.length) return;
-        ctx.strokeStyle='rgba('+colors[index]+','+(alpha*(.55+.45*index/24))+')';
+        ctx.strokeStyle='rgba('+(subtle ? '255,152,66' : colors[index])+','+(alpha*(subtle ? .7 : 1))+')';
         pathOnCanvas(lines);
         ctx.stroke();
       });
     }
-    L.imageOverlay(canvas.toDataURL(),bounds,{pane:'exposure',interactive:false,alt:''}).addTo(layer);
+    const url=canvas.toDataURL();
+    window.windRaster={url,coordinates:[bounds.getNorthWest(),bounds.getNorthEast(),bounds.getSouthEast(),bounds.getSouthWest()]
+      .map(point=>[point.lng,point.lat])};
+    window.atlasVectors?.setWindRaster(window.windRaster);
+    L.imageOverlay(url,bounds,{pane:'exposure',interactive:false,alt:''}).addTo(layer);
+    pane.style.visibility=activeBackground==='topo' && window.atlasVectors?.ready ? 'hidden' : '';
+    pane.style.zIndex=isHistorical(activeBackground) ? 440 : 365;
   }
 
-  function paint(item,angle) {
+  function paint(item,angle,subtle) {
     const bbox=item.contour.bbox || item.bbox;
     const bounds=boundsOf(bbox);
     const nw=L.CRS.EPSG3857.project(bounds.getNorthWest());
@@ -144,6 +157,7 @@ function windExposure(paths, width, height, bearing) {
     let previous=-1, line;
     for (const edge of edges) {
       const grade=colorBin(edge.smoothed);
+      if (subtle && grade<12) {previous=-1;continue;}
       if (edge.part || grade!==previous) {
         line=[[edge.x/width,edge.y/height]];
         groups[grade].push(line);
@@ -151,12 +165,7 @@ function windExposure(paths, width, height, bearing) {
       line.push([edge.xx/width,edge.yy/height]);
       previous=grade;
     }
-    addWaterGlow(shores,width,height,bounds,groups);
-    for (const [grade,paths] of groups.entries()) {
-      if (paths.length) L.polyline(paths.map(line=>line.map(point=>contourLatLng(point,bbox))),{
-        renderer,pane:'exposure',interactive:false,opacity:.85,
-        weight:Math.min(4,Math.max(1.7,atlasMap.getZoom()-9)),color:'rgb('+colors[grade]+')',smoothFactor:.35}).addTo(layer);
-    }
+    if (groups.some(paths=>paths.length)) addWaterGlow(shores,width,height,bounds,groups,subtle);
     const arrows=[];
     const separation=Math.max(width,height)/5;
     for (const {arrow} of edges) {
@@ -168,21 +177,20 @@ function windExposure(paths, width, height, bearing) {
       glyph.append(movingArrow);
       glyph.style.transform='rotate('+angle+'deg)';
       L.marker(contourLatLng([arrow[0]/width,arrow[1]/height],bbox),{
-        pane:'exposure', interactive:false, keyboard:false,
+        pane:'exposureArrows', interactive:false, keyboard:false,
         icon:L.divIcon({className:'wind-arrow-on-map',html:glyph,iconSize:[24,24]})
       }).addTo(layer);
-      if (arrows.length>=8) break;
+      if (arrows.length>=(subtle ? 3 : 5)) break;
     }
-    $('windKey').hidden=false;
-    refreshContours();
+    $('windKey').hidden=subtle;
   }
 
   function renderButton(stats) {
     const open=!options.hidden;
     button.setAttribute('aria-expanded',String(open));
-    button.dataset.windActive=String(enabled);
     const arrow=document.createElement('span');
     const stable=stats && stats.mean>=2 && stats.persistence>=.55;
+    button.dataset.windActive=String(Boolean(manual || (automatic && stable && !fishing && fishingPilots.has(r.id))));
     arrow.textContent=stable ? '↑' : '≈';
     if (stable) arrow.style.transform='rotate('+stats.angle+'deg)';
     const desc=stats ? (stable ? compassName(stats.angle) : stats.mean<2 ? 'Calma' : 'Variable')+
@@ -200,7 +208,7 @@ function windExposure(paths, width, height, bearing) {
     info.textContent='Calculando…';
     const stats=windStats(forecast?.hourly,forecast?.current?.time,hours);
     const stable=renderButton(stats);
-    if (!enabled) return;
+    if (fishing || (!manual && (!automatic || !fishingPilots.has(r.id)))) return;
     if (!stats) {info.textContent='Faltan datos de viento. Vuelve a abrir para reintentar.';return;}
     if (!stable) {info.textContent='Viento flojo o cambiante. Prueba otro intervalo.';return;}
     if (!window.orderedShores?.[r.id]) {info.textContent='Falta una orilla asociada al llenado.';return;}
@@ -211,7 +219,7 @@ function windExposure(paths, width, height, bearing) {
       const item=r.items.filter(o=>Number.isFinite(o.percent) && o.contour?.lines.length)
         .sort((a,b)=>Math.abs(a.percent-percent)-Math.abs(b.percent-percent))[0];
       if (!item || !Number.isFinite(percent)) throw new Error('Sin volumen');
-      paint(item,stats.angle);
+      paint(item,stats.angle,!manual);
       info.textContent='Hacia el '+compassName(stats.angle)+' · constancia '+Math.round(100*stats.persistence)+' %';
       info.append(document.createElement('br'),'Orilla ≈ '+item.label+' % · '+date.split('-').reverse().join('/'));
     } catch {
@@ -231,8 +239,8 @@ function windExposure(paths, width, height, bearing) {
   }
 
   function close() {
-    if (!enabled) return;
-    enabled=false;
+    if (!manual && options.hidden) return;
+    manual=false;
     options.hidden=true;
     render();
   }
@@ -245,12 +253,20 @@ function windExposure(paths, width, height, bearing) {
     if (currentPanel) openPanel(null);
     if (highlightedShore) setShore(null);
     options.hidden=false;
-    if (!enabled) {enabled=true;render();}
-    else renderButton(windStats(forecast?.hourly,forecast?.current?.time,hours));
+    if (fishing) document.dispatchEvent(new Event('stopfishzones'));
+    automatic=true;
+    try {localStorage.removeItem('atlasWind');} catch {}
+    manual=true;
+    render();
     if (!forecast || Date.now()-forecastCache.get(r.id)?.started>=1800000) update();
   };
   periods.forEach((b,j)=>b.onclick=()=>{hours=[12,24,48][j];render();});
-  $('windOff').onclick=()=>{close();button.focus();};
+  $('windOff').onclick=()=>{
+    automatic=false;
+    try {localStorage.setItem('atlasWind','off');} catch {}
+    close();
+    button.focus();
+  };
   $('windDetails').onclick=()=>{
     close();
     openPanel('recent');
@@ -264,7 +280,7 @@ function windExposure(paths, width, height, bearing) {
   document.addEventListener('closewind',close);
   document.addEventListener('reservoirchange',()=>{
     forecast=null;
-    enabled=false;
+    manual=false;
     options.hidden=true;
     render();
     update();
@@ -272,7 +288,11 @@ function windExposure(paths, width, height, bearing) {
   document.addEventListener('keydown',e=>{if(e.key==='Escape') close();});
   $('weatherToggle').addEventListener('click',close);
   $('measure').addEventListener('click',close);
-  atlasMap.on('zoomend',()=>layer.eachLayer(line=>line.setStyle?.({weight:Math.min(4,Math.max(1.7,atlasMap.getZoom()-9))})));
+  document.addEventListener('fishzoneschange',event=>{
+    fishing=event.detail;
+    if (fishing) {manual=false;options.hidden=true;}
+    render();
+  });
   document.addEventListener('visibilitychange',()=>{if (!document.hidden) update();});
   setInterval(()=>{if (!document.hidden) update();},30*60*1000);
   update();
