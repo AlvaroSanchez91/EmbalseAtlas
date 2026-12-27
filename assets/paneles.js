@@ -717,10 +717,44 @@ if (typeof ResizeObserver === 'function') {
   const mapSection = $('mapSection');
   const strip = $('weatherStrip');
   const stripSize = new ResizeObserver(() => {
-    mapSection.style.setProperty('--weather-bar', Math.ceil(strip.getBoundingClientRect().height) + 'px');
+    const peek=$('weatherPeek');
+    const bottom=peek.hidden ? strip.getBoundingClientRect().bottom : peek.getBoundingClientRect().bottom;
+    mapSection.style.setProperty('--weather-bar', Math.ceil(bottom-mapSection.getBoundingClientRect().top) + 'px');
   });
   stripSize.observe(strip);
+  stripSize.observe($('weatherPeek'));
 }
 renderWeatherPeek();
+
+function foldMapPopovers() {
+  if (weatherVisible) {
+    weatherVisible=false;
+    renderWeatherPeek();
+  }
+  if (!$('windOptions').hidden) $('windButton').click();
+  if (!$('layerChoices').hidden) $('layerPicker').click();
+  if (currentPanel) openPanel(null,false);
+}
+
+$('toggleSummaries').onclick=()=>{
+  const hidden = $('mapSection').classList.toggle('summaries-folded');
+  if (hidden) foldMapPopovers();
+  const label=hidden ? 'Mostrar resumen' : 'Ocultar resumen';
+  $('toggleSummaries').setAttribute('aria-pressed',String(hidden));
+  $('toggleSummaries').setAttribute('aria-label',label);
+  $('toggleSummaries').title=label;
+};
+
+function setMapFocus(active) {
+  if (active) foldMapPopovers();
+  document.body.classList.toggle('map-focus',active);
+  $('exitFocusMap').hidden=!active;
+  (active ? $('exitFocusMap') : $('focusMap')).focus({preventScroll:true});
+}
+$('focusMap').onclick=()=>setMapFocus(true);
+$('exitFocusMap').onclick=()=>setMapFocus(false);
+document.addEventListener('keydown',event=>{
+  if (event.key==='Escape' && document.body.classList.contains('map-focus')) setMapFocus(false);
+});
 
 

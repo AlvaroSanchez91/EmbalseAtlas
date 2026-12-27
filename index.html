@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://alvarosanchez91.github.io/EmbalseAtlas/">
   <link rel="icon" href="assets/embalse-atlas.svg">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="assets/visor.css?v=controles-movil-3">
+  <link rel="stylesheet" href="assets/visor.css?v=barra-movil-4">
 </head>
 <body>
   <header class="topbar">
@@ -30,9 +30,22 @@
     </section>
     <section id="mapSection" aria-label="Explorar el embalse">
       <div id="map" role="region" aria-label="Mapa del embalse"></div>
+      <div id="mapSummaries" aria-label="Resumen del embalse">
       <div id="weatherStrip" aria-label="Tiempo en el embalse">
         <button type="button" id="weatherPeek" aria-label="Abrir detalle del tiempo" hidden>Cargando tiempo…</button>
         <button type="button" id="weatherToggle" aria-controls="weatherPeek" aria-expanded="false" aria-label="Mostrar tiempo" title="Mostrar tiempo">⛅ Tiempo</button>
+      </div>
+      <div id="windMap">
+        <button id="windButton" aria-expanded="false" aria-controls="windOptions" type="button">Viento · … ›</button>
+        <section id="windOptions" hidden>
+          <div class="wind-options-heading"><strong>Exposición al viento</strong>
+          <button type="button" id="windOff">Apagar capa</button></div>
+          <div id="windPeriods"><button>12 h</button><button>24 h</button><button>48 h</button></div>
+          <div id="windInfo" role="status"></div>
+          <button id="windDetails">Cómo se calcula</button>
+        </section>
+      </div>
+      <button id="levelButton" type="button" aria-controls="panel" aria-expanded="false">💧 Nivel · … ›</button>
       </div>
       <div class="layer-picker"><button id="layerPicker" aria-label="Elegir capa" aria-expanded="false" aria-controls="layerChoices"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m3 8 9-5 9 5-9 5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></button><div id="layerChoices" hidden><button data-base="pnoa" aria-label="Foto aérea PNOA" title="Foto aérea PNOA"><img src="assets/capas/pnoa.png" alt="" width="64" height="64"></button><button data-base="topo" aria-label="Mapa topográfico IGN" title="Mapa topográfico IGN"><img src="assets/capas/topo.png" alt="" width="64" height="64"></button><button data-base="low" aria-label="Histórico con poca agua" title="Histórico con poca agua"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="#293346" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
   <title>Satélite con paneles solares</title>
@@ -62,27 +75,25 @@
   <circle cx="12" cy="12" r="3" />
 </svg>
 </button></div></div><div class="map-tools" aria-label="Controles del mapa">
+        <div class="tool-group">
         <button id="in" aria-label="Ampliar mapa">+</button>
         <button id="out" aria-label="Alejar mapa">−</button>
+        </div>
+        <div class="tool-group">
         <button id="measure" title="Medir distancias" aria-label="Medir distancias" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-45 12 12)"><rect x="1" y="7" width="22" height="10" rx="2"/><path d="M6 7v4m4-4v2m4-2v4m4-4v2"/></g></svg>
         </button>
         <button id="locate" title="Mi ubicación" aria-label="Mi ubicación" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>
         </button>
-        <button id="reset">Ver todo</button>
+        <button id="reset" title="Ver todo el embalse" aria-label="Ver todo el embalse"><span>Ver todo</span></button>
+        </div>
+        <div class="tool-group mobile-map-controls">
+          <button type="button" id="toggleSummaries" aria-controls="mapSummaries" aria-pressed="false" aria-label="Ocultar resumen" title="Ocultar resumen"></button>
+          <button type="button" id="focusMap" aria-label="Modo mapa completo" title="Modo mapa completo"></button>
+        </div>
       </div>
-      <div id="windMap">
-        <button id="windButton" aria-expanded="false" aria-controls="windOptions" type="button">Viento · … ›</button>
-        <section id="windOptions" hidden>
-          <div class="wind-options-heading"><strong>Exposición al viento</strong>
-          <button type="button" id="windOff">Apagar capa</button></div>
-          <div id="windPeriods"><button>12 h</button><button>24 h</button><button>48 h</button></div>
-          <div id="windInfo" role="status"></div>
-          <button id="windDetails">Cómo se calcula</button>
-        </section>
-      </div>
-      <button id="levelButton" type="button" aria-controls="panel" aria-expanded="false">💧 Nivel · … ›</button>
+      <button type="button" id="exitFocusMap" hidden>Salir de mapa completo</button>
       <div id="windKey" hidden>
         <strong>Exposición al viento</strong>
         <div class="wind-key-colors"></div>
@@ -251,7 +262,7 @@
   <script defer src="assets/vendor/maplibre/maplibre.js"></script>
   <script defer src="assets/vendor/maplibre/ign.js"></script>
   <script defer src="assets/vectores.js?v=3"></script>
-  <script src="assets/paneles.js?v=mapa-pesca-2"></script>
+  <script src="assets/paneles.js?v=barra-movil-4"></script>
   <script src="assets/viento.js?v=3"></script>
   <script src="assets/map-point.js?v=2"></script>
   <script src="assets/catalogo.js?v=1"></script>

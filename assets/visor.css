@@ -337,3 +337,75 @@ figure { margin: 12px 0 }
 .leaflet-exposure-pane canvas {z-index:1}
 .leaflet-exposure-pane .wind-arrow-on-map {z-index:2!important}
 #map .level-line {filter:drop-shadow(0 0 .45px #18253695)}
+#mapSummaries, .tool-group {display:contents}
+.tool-group.mobile-map-controls {display:none}
+.map-focus .topbar, .map-focus .tabs, .map-focus #mapSummaries,
+.map-focus .map-tools, .map-focus .layer-picker, .map-focus .tool-feedback,
+.map-focus #mapmessage, .map-focus #scale, .map-focus #windKey, .map-focus #shoreBadge {display:none}
+.map-focus #mapSection {inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#exitFocusMap {position:absolute;z-index:5;top:10px;right:10px;box-shadow:0 2px 9px #18253625;font-size:13px}
+
+@media (max-width:600px) {
+  :root {--bar-height:52px;--nav-height:53px;--summary-row:52px}
+  .topbar {gap:8px}
+  #mapSummaries {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:absolute;
+    inset:0 0 auto;z-index:3;height:var(--summary-row);background:#fff;
+    box-shadow:0 1px 5px #18253624;
+  }
+  #mapSection #map {top:var(--summary-row);height:calc(100% - var(--summary-row))}
+  #mapSection:has(#weatherPeek:not([hidden])) #map {
+    top:var(--weather-bar, 176px);height:calc(100% - var(--weather-bar, 176px));
+  }
+  #mapSection.summaries-folded #map, .map-focus #mapSection #map {top:0;height:100%}
+  #mapSection.summaries-folded #mapSummaries, .map-focus #mapSummaries {display:none}
+  #mapSection #weatherStrip, #mapSection #windMap {
+    position:static;overflow:visible;width:auto;max-width:none;box-shadow:none;
+    border-radius:0;background:transparent;display:flex;
+  }
+  #mapSection #weatherStrip[hidden] {display:flex!important}
+  #mapSection #mapSummaries #windMap {display:flex!important}
+  #mapSection #mapSummaries #levelButton {display:grid!important}
+  #mapSection #weatherToggle, #mapSection #windButton, #mapSection #levelButton {
+    position:static;width:100%;max-width:none;height:var(--summary-row);min-height:var(--summary-row);
+    border:0!important;border-radius:0;box-shadow:none;padding:5px 5px 5px 8px;
+    grid-template-columns:minmax(0,1fr) 13px;gap:3px;
+  }
+  #mapSection #windButton, #mapSection #levelButton {border-left:1px solid #e6ebf0!important}
+  #mapSummaries .summary-icon {display:none}
+  #mapSummaries .summary-content > span {font-size:clamp(9px,2.7vw,12px);letter-spacing:-.02em}
+  #mapSummaries .summary-content strong {font-size:12px}
+  #mapSummaries .summary-chevron {width:13px;height:13px}
+  #mapSummaries .summary-chevron::after {width:5px;height:5px}
+  #mapSection #weatherToggle[aria-expanded=true] {background:#fff3e8}
+  #mapSection #weatherPeek {
+    position:absolute;inset:var(--summary-row) 0 auto;background:#f9fbfd;
+    width:100%;padding:7px;box-shadow:0 2px 6px #18253622;
+  }
+  #mapSection #windOptions {
+    position:absolute;left:8px;top:calc(var(--summary-row) + 10px);
+    max-width:calc(100% - 70px);border-radius:11px;background:white;box-shadow:0 2px 9px #18253625;
+  }
+  #mapSection .layer-picker {top:calc(var(--summary-row) + 9px);right:9px}
+  #mapSection:has(#weatherPeek:not([hidden])) .layer-picker {top:calc(var(--weather-bar, 176px) + 9px)}
+  #mapSection .map-tools {top:calc(var(--summary-row) + 60px);right:9px;gap:7px;grid-template-columns:1fr}
+  #mapSection:has(#weatherPeek:not([hidden])) .map-tools {top:calc(var(--weather-bar, 176px) + 60px)}
+  #mapSection.summaries-folded .layer-picker {top:9px}
+  #mapSection.summaries-folded .map-tools {top:60px}
+  #mapSection .tool-group {display:grid;border-radius:10px;overflow:hidden;background:white;box-shadow:0 1px 5px #18253624}
+  #mapSection .map-tools button {border:0;border-radius:0;box-shadow:none;width:44px;min-height:44px;padding:4px;grid-column:auto}
+  #mapSection .tool-group button + button {border-top:1px solid #e6ebf0}
+  #mapSection .layer-picker > button {width:44px;min-height:44px;border-radius:10px;box-shadow:0 1px 5px #18253624}
+  #reset span {display:none}
+  #reset::before {content:"\26F6";font-size:23px}
+  #focusMap::before {content:"\2922";font-size:24px}
+  #reset::after {content:"";display:inline-block;width:4px;height:4px;background:currentColor;border-radius:50%;position:absolute;margin:14px 0 0 -12px}
+  #toggleSummaries::before {content:"\25A4";font-size:20px}
+  #toggleSummaries[aria-pressed=true] {background:#fff3e8;color:#8f431d}
+  #mapSection .tool-feedback {top:calc(var(--summary-row) + 9px)}
+  #mapSection #mapmessage {top:calc(var(--summary-row) + 9px);max-width:calc(100% - 68px)}
+  #mapSection:has(#measurement:not([hidden])) #mapmessage {top:calc(var(--summary-row) + 108px)}
+  #mapSection:has(#windOptions:not([hidden])) #mapmessage {top:calc(var(--summary-row) + 212px)}
+  #mapSection:has(#weatherPeek:not([hidden])) :is(#mapmessage,.tool-feedback) {top:calc(var(--weather-bar, 176px) + 9px)}
+  .map-focus #mapSection .map-tools, .map-focus #mapSection .layer-picker {display:none}
+}
