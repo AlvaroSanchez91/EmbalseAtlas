@@ -347,6 +347,7 @@ figure { margin: 12px 0 }
 
 @media (max-width:600px) {
   :root {--bar-height:52px;--nav-height:53px;--summary-row:52px}
+  #panel[data-view=recent] {max-height:36dvh}
   .topbar {gap:8px}
   #mapSummaries {
     display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:absolute;
@@ -377,7 +378,9 @@ figure { margin: 12px 0 }
   #mapSummaries .summary-content strong {font-size:12px}
   #mapSummaries .summary-chevron {width:13px;height:13px}
   #mapSummaries .summary-chevron::after {width:5px;height:5px}
-  #mapSection #weatherToggle[aria-expanded=true] {background:#fff3e8}
+  #mapSection #mapSummaries #weatherStrip #weatherToggle[aria-expanded=true] {
+    position:static;min-height:var(--summary-row);width:100%;background:#fff3e8;
+  }
   #mapSection #weatherPeek {
     position:absolute;inset:var(--summary-row) 0 auto;background:#f9fbfd;
     width:100%;padding:7px;box-shadow:0 2px 6px #18253622;
