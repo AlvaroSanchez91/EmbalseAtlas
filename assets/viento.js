@@ -80,6 +80,7 @@ const fishingPilots = new Set(DATA.filter(owner =>
 
   function clearLayer() {
     layer.clearLayers();
+    button.dataset.windActive='false';
     if (window.windRaster) {
       window.windRaster=null;
       window.atlasVectors?.setWindRaster(null);
@@ -87,7 +88,7 @@ const fishingPilots = new Set(DATA.filter(owner =>
     $('windKey').hidden=true;
   }
 
-  function addWaterGlow(paths,width,height,bounds,groups,subtle) {
+  function addWaterGlow(paths,width,height,bounds,groups) {
     // Los contornos abiertos se dibujan como líneas. Cerrarlos podría teñir tierra.
     const rings=paths.filter(path=>{
       const [x,y]=path[0], [xx,yy]=path.at(-1);
@@ -114,7 +115,7 @@ const fishingPilots = new Set(DATA.filter(owner =>
       ctx.lineWidth=width;
       groups.forEach((lines,index)=>{
         if (!lines.length) return;
-        ctx.strokeStyle='rgba('+(subtle ? '255,152,66' : colors[index])+','+(alpha*(subtle ? .7 : 1))+')';
+        ctx.strokeStyle='rgba('+colors[index]+','+alpha+')';
         pathOnCanvas(lines);
         ctx.stroke();
       });
@@ -128,7 +129,7 @@ const fishingPilots = new Set(DATA.filter(owner =>
     pane.style.zIndex=isHistorical(activeBackground) ? 440 : 365;
   }
 
-  function paint(item,angle,subtle) {
+  function paint(item,angle,showLegend) {
     const bbox=item.contour.bbox || item.bbox;
     const bounds=boundsOf(bbox);
     const nw=L.CRS.EPSG3857.project(bounds.getNorthWest());
@@ -157,7 +158,6 @@ const fishingPilots = new Set(DATA.filter(owner =>
     let previous=-1, line;
     for (const edge of edges) {
       const grade=colorBin(edge.smoothed);
-      if (subtle && grade<12) {previous=-1;continue;}
       if (edge.part || grade!==previous) {
         line=[[edge.x/width,edge.y/height]];
         groups[grade].push(line);
@@ -165,7 +165,7 @@ const fishingPilots = new Set(DATA.filter(owner =>
       line.push([edge.xx/width,edge.yy/height]);
       previous=grade;
     }
-    if (groups.some(paths=>paths.length)) addWaterGlow(shores,width,height,bounds,groups,subtle);
+    if (groups.some(paths=>paths.length)) addWaterGlow(shores,width,height,bounds,groups);
     const arrows=[];
     const separation=Math.max(width,height)/5;
     for (const {arrow} of edges) {
@@ -180,9 +180,10 @@ const fishingPilots = new Set(DATA.filter(owner =>
         pane:'exposureArrows', interactive:false, keyboard:false,
         icon:L.divIcon({className:'wind-arrow-on-map',html:glyph,iconSize:[24,24]})
       }).addTo(layer);
-      if (arrows.length>=(subtle ? 3 : 5)) break;
+      if (arrows.length>=5) break;
     }
-    $('windKey').hidden=subtle;
+    $('windKey').hidden=!showLegend;
+    button.dataset.windActive=String(Boolean(window.windRaster || arrows.length));
   }
 
   function renderButton(stats) {
@@ -190,7 +191,6 @@ const fishingPilots = new Set(DATA.filter(owner =>
     button.setAttribute('aria-expanded',String(open));
     const arrow=document.createElement('span');
     const stable=stats && stats.mean>=2 && stats.persistence>=.55;
-    button.dataset.windActive=String(Boolean(manual || (automatic && stable && !fishing && fishingPilots.has(r.id))));
     arrow.textContent=stable ? '↑' : '≈';
     if (stable) arrow.style.transform='rotate('+stats.angle+'deg)';
     const desc=stats ? (stable ? compassName(stats.angle) : stats.mean<2 ? 'Calma' : 'Variable')+
@@ -219,7 +219,7 @@ const fishingPilots = new Set(DATA.filter(owner =>
       const item=r.items.filter(o=>Number.isFinite(o.percent) && o.contour?.lines.length)
         .sort((a,b)=>Math.abs(a.percent-percent)-Math.abs(b.percent-percent))[0];
       if (!item || !Number.isFinite(percent)) throw new Error('Sin volumen');
-      paint(item,stats.angle,!manual);
+      paint(item,stats.angle,manual);
       info.textContent='Hacia el '+compassName(stats.angle)+' · constancia '+Math.round(100*stats.persistence)+' %';
       info.append(document.createElement('br'),'Orilla ≈ '+item.label+' % · '+date.split('-').reverse().join('/'));
     } catch {
