@@ -16,7 +16,7 @@ function openPanel(name, focus = true) {
   }
   for (const key of Object.keys(panelNames)) $(key + 'Section').hidden = key !== name;
   $('levelButton').setAttribute('aria-expanded',String(name === 'level'));
-  if (name && name !== 'layers') document.dispatchEvent(new Event('closewind'));
+  if (name && name !== 'layers' && name !== 'recent') document.dispatchEvent(new Event('closewind'));
   $('panel').hidden = !name;
   $('panelBody').scrollTop = 0;
   if (name) {
@@ -380,7 +380,7 @@ function renderWind(hourly,now) {
     more.innerHTML='<summary>Cómo leer la flecha</summary>Indica hacia dónde sopla el viento a 10 m. Usamos las horas completas anteriores y ponderamos el rumbo por la velocidad al cuadrado y la antigüedad. La velocidad mostrada es la media simple. La constancia mide cuánto coinciden los rumbos ponderados. La exposición combina el recorrido sobre el agua y la orientación de la orilla más cercana al llenado registrado. Se calcula en el rumbo medio y a 15° a ambos lados. El degradado representa una estimación relativa de la exposición. Si cambia mucho, ocultamos la flecha. El viento puede concentrar plancton en superficie, pero las corrientes y el relieve local influyen. Es una estimación del modelo en un punto del embalse. <a target="_blank" rel="noopener" href="https://doi.org/10.1002/lno.12158">Estudio sobre viento y plancton</a>';
     box.append(row,tip,more);
   };
-  draw(Number($('windMap').dataset.hours || 12));
+  draw(Number($('windMap').dataset.hours || 24));
 }
 
 const foodRecords = {

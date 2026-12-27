@@ -74,7 +74,7 @@ const fishingPilots = new Set(DATA.filter(owner =>
   const arrowPane=atlasMap.createPane('exposureArrows');
   Object.assign(arrowPane.style,{zIndex:455,pointerEvents:'none'});
   const layer=L.layerGroup().addTo(atlasMap);
-  let forecast, hours=12, version=0, forecastVersion=0, manual=false, fishing=false;
+  let forecast, hours=24, version=0, forecastVersion=0, manual=false, fishing=false;
   let automatic=true;
   try {automatic=localStorage.getItem('atlasWind')!=='off';} catch {}
 
@@ -268,7 +268,7 @@ const fishingPilots = new Set(DATA.filter(owner =>
     button.focus();
   };
   $('windDetails').onclick=()=>{
-    close();
+    options.hidden=true;
     openPanel('recent');
     getForecast(r).then(()=>{
       if (currentPanel!=='recent') return;
@@ -286,7 +286,7 @@ const fishingPilots = new Set(DATA.filter(owner =>
     update();
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape') close();});
-  $('weatherToggle').addEventListener('click',close);
+  $('weatherToggle').addEventListener('click',()=>{options.hidden=true;renderButton(windStats(forecast?.hourly,forecast?.current?.time,hours));});
   $('measure').addEventListener('click',close);
   document.addEventListener('fishzoneschange',event=>{
     fishing=event.detail;
