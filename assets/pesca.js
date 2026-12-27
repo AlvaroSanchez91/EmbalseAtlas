@@ -188,7 +188,7 @@
       if (exposure!==null) reasons.push(exposure>.65 ? 'Orilla expuesta' : exposure<.2 ? 'Abrigo del viento' : 'Exposición moderada');
       if (change>=.2 && slope!==null && slope<.35) reasons.push('Nivel en ascenso');
       return {...c,title,reasons,score:total/weight};
-    }).filter(c=>c.slope!==null || !geo.reference).sort((a,b)=>b.score-a.score);
+    }).sort((a,b)=>b.score-a.score);
     const selected = [];
     for (const candidate of scored) {
       if (selected.every(other=>distance(other.p,candidate.p)>Math.max(350,Math.max(width,height)/9))) selected.push(candidate);
@@ -296,6 +296,7 @@
       draw(geo,selected);
       info.textContent='Nivel del '+date.split('-').reverse().join('/')+' · Orilla aproximada '+geo.item.label+' % · '+
         (wind ? 'Viento de 12 h hacia el '+compassName(wind.angle) : 'Sin viento estable disponible');
+      if (selected.some(zone=>zone.slope===null)) info.append(' · Pendiente sin estimar en algunos tramos');
       refresh();
       if (collapse && currentPanel==='fish') openPanel(null);
     } catch (error) {
