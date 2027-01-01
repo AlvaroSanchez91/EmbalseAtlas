@@ -356,7 +356,7 @@
     if (dialog.open) dialog.close();
     closeExplore();
     openPanel(null, false);
-    const destination=DATA[entry.index].id; if(["gasset","el-vicario","montoro","mequinenza-v2","mequinenza"].includes(destination)){location.assign("index.html?embalse="+encodeURIComponent(publicReservoirId(destination)));return} choose(entry.index);
+    const destination=DATA[entry.index].id; if(["gasset","el-vicario","montoro","mequinenza-v2","mequinenza"].includes(destination)){location.assign(new URL("index.html?embalse="+encodeURIComponent(publicReservoirId(destination)),location.href));return} choose(entry.index);
     $('openCatalog').focus({preventScroll: true});
   }
 

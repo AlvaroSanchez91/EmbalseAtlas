@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#293346">
   <meta name="description" content="Atlas gratuito de embalses. Explora sus orillas observadas por satélite y consulta el histórico de llenado.">
-  <title>Embalse Atlas · Atlas gratuito de embalses</title>
+  <title>V20 · Embalse Atlas · Atlas gratuito de embalses</title>
   <link rel="canonical" href="https://alvarosanchez91.github.io/EmbalseAtlas/">
   <link rel="icon" href="assets/embalse-atlas.svg">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
@@ -91,6 +91,14 @@ main .nav17{overflow:visible;z-index:3}
 #mapSection .leaflet-raster17-pane img{animation:paint18 .18s ease-out}
 @keyframes paint18{from{opacity:.68}to{opacity:1}}
 
+</style><style>
+#thermal20{padding:12px 14px;background:#eff6f6;border-radius:12px;margin:0 0 18px;font-size:13px;color:#245462}
+#thermal20 b{font-size:22px;margin-right:8px}#thermal20 h3{margin:0 0 6px;font-size:15px}
+#thermal20 small{display:block;color:#546472;margin-top:8px}#thermal20 svg{width:100%;display:block}
+.trend20{display:flex;justify-content:space-between;font-size:12px}
+#tip20{font-size:11px;color:#215462;text-align:center;margin-top:3px}
+
+@media(max-height:700px){#tip20{display:none}}
 </style></head>
 <body>
   <header class="topbar">
@@ -128,7 +136,7 @@ main .nav17{overflow:visible;z-index:3}
       </div>
       <button id="levelButton" type="button" aria-controls="panel" aria-expanded="false">💧 Nivel · … ›</button>
       </div>
-      <div class="layer-picker"><button id="layerPicker" aria-label="Elegir capa" aria-expanded="false" aria-controls="layerChoices"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m3 8 9-5 9 5-9 5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></button><div id="layerChoices" hidden><button data-base="pnoa" aria-label="Foto aérea PNOA" title="Foto aérea PNOA"><img src="assets/capas/pnoa.png" alt="" width="64" height="64"></button><button data-base="topo" aria-label="Mapa topográfico IGN" title="Mapa topográfico IGN"><img src="assets/capas/topo.png" alt="" width="64" height="64"></button><button data-base="mtn" aria-label="Cauce antiguo IGN" title="Cauce antiguo IGN"><svg viewBox="477 210 68 68" aria-hidden="true"><image href="assets/atlas18/meandro.jpg" width="900" height="360" preserveAspectRatio="none"/><path fill="none" stroke="#0075c4" stroke-width="4" d="M505 284 L492 263 Q493 205 520 220 C542 230 512 277 550 258"/></svg></button><button data-base="low" aria-label="Histórico con poca agua" title="Histórico con poca agua"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="#293346" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <div class="layer-picker"><button id="layerPicker" aria-label="Elegir capa" aria-expanded="false" aria-controls="layerChoices"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m3 8 9-5 9 5-9 5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></button><div id="layerChoices" hidden><button data-base="pnoa" aria-label="Foto aérea PNOA" title="Foto aérea PNOA"><img src="assets/capas/pnoa.png" alt="" width="64" height="64"></button><button data-base="topo" aria-label="Mapa topográfico IGN" title="Mapa topográfico IGN"><img src="assets/capas/topo.png" alt="" width="64" height="64"></button><button data-base="mtn" aria-label="Cauce antiguo IGN" title="Cauce antiguo IGN"><img alt="" src="assets/atlas18/cauce20.png" width="64" height="64"></button><button data-base="low" aria-label="Histórico con poca agua" title="Histórico con poca agua"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="#293346" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
   <title>Satélite con paneles solares</title>
   <g transform="rotate(-35 16 16)">
     <path d="M10 15h12"/>
@@ -207,7 +215,7 @@ main .nav17{overflow:visible;z-index:3}
       <div id="chart17" aria-hidden="true"></div>
       <input type="range" min="0" max="23" step="1" id="clock17" aria-label="Hora de pesca">
       <div class="row17"><small>00 h</small><button id="best17"></button><small>23 h</small></div>
-      <div id="details17"></div>
+      <div id="details17"></div><div id="tip20"></div>
     </div>
     <div id="levels17">
       <div class="row17"><button id="prev17" aria-label="Anterior">‹</button><strong id="label17"></strong><button id="next17" aria-label="Siguiente">›</button><button id="play17" aria-label="Reproducir fotos">▶</button></div>
@@ -269,7 +277,7 @@ main .nav17{overflow:visible;z-index:3}
           <p id="historyValue" class="muted" aria-live="polite"></p>
           <div id="historyPhotos"></div>
         </section>
-        <section id="levelSection" hidden>
+        <section id="levelSection" hidden><div id="thermal20"></div>
           <div class="recent-water">
             <h3>Último llenado registrado</h3>
             <div id="recentLevel" aria-live="polite"></div>
@@ -609,7 +617,7 @@ function choose(n) {
   atlasMap.setMaxBounds(null);
   if (!keepView) reset();
   refreshContours(); show(keepView ? Math.max(0, r.items.findIndex(item => item.date === previousDate)) : 0);
-  if (!isHistorical($('background').value)) back(true);
+  if ($('background').value!=='selected') back(true);
   document.dispatchEvent(new Event('reservoirchange'));
 }
 $('slider').oninput = e => show(e.target.value);
@@ -734,8 +742,37 @@ document.addEventListener('keydown', event => {
 </script>
   <script defer src="assets/vendor/maplibre/maplibre.js"></script>
   <script defer src="assets/vendor/maplibre/ign.js"></script>
-  <script defer src="assets/atlas18/vector.js"></script>
-  <script>﻿const panelNames = {layers: 'Capas', photo: 'Fotos por nivel', history: 'Histórico de llenado', recent: 'Tiempo', level: 'Nivel', fish: 'Pesca', method: 'Cómo se hace'};
+  <script defer src="assets/atlas18/vector.js?v=20"></script>
+  <script>﻿let recentWater20=null;
+const temp20=x=>x.toFixed(1).replace('.',',')+'°';
+function summary20(){
+ const l=Number.isFinite(recentWater20)?recentNumber.format(recentWater20)+' %':'—';
+ const t=Number.isFinite(window.heat20)?' · ≈'+temp20(window.heat20):'';
+ summaryCard($('levelButton'),'Agua','💧',l+t,'Llenado y temperatura superficial estimada');
+}
+function updateWater20(series){
+ const values=series.map(a=>a?.[0]);
+ const box=$('thermal20'),v=values[14];
+ window.heat20=v;summary20();
+ if(!Number.isFinite(v)){box.textContent='Temperatura superficial sin datos recientes';return}
+ const delta=Number.isFinite(values[7])?v-values[7]:null;
+ const valid=values.filter(Number.isFinite),min=Math.min(...valid)-.25,max=Math.max(...valid)+.25;
+ const y=x=>68-(x-min)*58/(max-min);
+ const line=(start,end)=>values.map((t,i)=>i<start||i>end||!Number.isFinite(t)?'':(i===start||!Number.isFinite(values[i-1])?'M':'L')+(6+i*17)+' '+y(t)).join(' ');
+ const future=values.slice(15).every(Number.isFinite),history=values.slice(0,15).every(Number.isFinite);
+ box.innerHTML='<h3>Temperatura superficial estimada</h3><div><b>'+temp20(v)+' C</b> '+(delta===null?'':(delta>=.05?'↗ +':delta<=-.05?'↘ ':'≈ ')+temp20(Math.abs(delta)<.05?0:delta)+' en 7 días')+'</div>'+
+ (history?'<svg viewBox="0 0 284 78" role="img" aria-label="Temperatura estimada desde hace 14 días"><path d="M6 39H278M244 3V75" stroke="#cddbe0" stroke-dasharray="3 3"/><g stroke-width="2.7" fill="none" stroke-linejoin="round"><path stroke="#087e89" d="'+line(0,14)+'"/><path stroke="#bd5717" stroke-dasharray="4 3" d="'+line(14,16)+'"/></g><circle cx="244" cy="'+y(v)+'" r="4" fill="#087e89"/>'+values.map((t,i)=>Number.isFinite(t)?'<circle cx="'+(6+i*17)+'" cy="'+y(t)+'" r="6" fill="transparent"><title>'+('Hace '+(14-i)+' días|Hoy|Mañana|Pasado mañana').split('|')[Math.max(0,i-13)]+', '+temp20(t)+'</title></circle>':'').join('')+'</svg><div class="trend20"><span>Hace 14 días · '+temp20(values[0])+'</span><span>Hoy'+(future?' → '+temp20(values[16]):'')+'</span></div>':'')+
+ '<small>'+(future&&history?'Discontinua · previsión a dos días. ':'')+'Estimación a partir del tiempo, sin medición directa.</small>';
+}
+function tip20(m,species,simulated){
+ if(!Number.isFinite(m.water))return '';
+ const bass=species==='bass',cold=m.water<(bass?13:9),hot=m.water>(bass?24:19);
+ const state=cold?'Agua fría':hot?'Agua cálida':'Agua templada';
+ const change=simulated?'':m.change>.4?' en ascenso':m.change<-.4?' en descenso':'';
+ return state+change+' · '+(bass?(cold?'Prueba bordes soleados cerca de fondo y recoge despacio.':hot?'Explora sombras y cambios de fondo.':'Prueba entradas a reculas y puntas.'):(cold?'Prueba cambios de profundidad con pausas.':hot?'Busca agua más fresca junto a desniveles.':'Explora bordes de vegetación.'));
+}
+
+const panelNames = {layers: 'Capas', photo: 'Fotos por nivel', history: 'Histórico de llenado', recent: 'Tiempo', level: 'Agua', fish: 'Pesca', method: 'Cómo se hace'};
 const panelButtons = [...document.querySelectorAll('.tabs button')];
 let currentPanel = null;
 let historyRequest;
@@ -1321,7 +1358,7 @@ async function updateLevelButton() {
   const owner=r, button=$('levelButton');
   latestShoreDate=null;
   refreshContours();
-  summaryCard(button,'Nivel','💧','Consultando…');
+  recentWater20=null;window.heat20=null; $('thermal20').textContent='Consultando temperatura…';summary20();
   try {
     const rows=(await loadHistory())[owner.id]?.rows;
     if (owner!==r) return;
@@ -1334,9 +1371,9 @@ async function updateLevelButton() {
     const previous=rows?.at(-2)?.[1];
     const change=Number.isFinite(previous) ? Math.round((percent-previous)*10)/10 : 0;
     const trend=change ? ' · '+(change>0?'↑ +':'↓ ')+recentNumber.format(change)+' pts' : '';
-    summaryCard(button,'Nivel','💧',Number.isFinite(percent) ? recentNumber.format(percent)+' %'+trend : 'Sin serie');
+    recentWater20=percent;summary20();
   } catch {
-    if (owner===r) summaryCard(button,'Nivel','💧','Ver datos');
+    if (owner===r) summary20();
   }
 }
 document.addEventListener('reservoirchange',updateLevelButton);
@@ -2064,7 +2101,7 @@ window.addEventListener('pagehide', stopLocation);
     if (dialog.open) dialog.close();
     closeExplore();
     openPanel(null, false);
-    const destination=DATA[entry.index].id; if(["alcantara","cijara","fresneda-i","fresneda-ii","garcia-de-sola","la-cabezuela","la-serena","orellana","penarroya","puerto-de-vallehermoso","torre-de-abraham","vega-del-jabalon"].includes(destination)){location.assign("clasico.html?embalse="+encodeURIComponent(publicReservoirId(destination)));return} choose(entry.index);
+    const destination=DATA[entry.index].id; if(["alcantara","cijara","fresneda-i","fresneda-ii","garcia-de-sola","la-cabezuela","la-serena","orellana","penarroya","puerto-de-vallehermoso","torre-de-abraham","vega-del-jabalon"].includes(destination)){location.assign(new URL("clasico.html?embalse="+encodeURIComponent(publicReservoirId(destination)),location.href));return} choose(entry.index);
     $('openCatalog').focus({preventScroll: true});
   }
 
@@ -2243,7 +2280,7 @@ document.querySelector('.tabs').classList.add('old17');document.querySelector('m
 const modes=['explore','fish','levels','info'];
 nav.innerHTML=['Explorar','Pesca','Niveles','Info'].map((name,k)=>'<button data-tab="'+modes[k]+'"><svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg><span>'+name+'</span></button>').join('');
 const options=['Profundidad relativa','Curvas estimadas','Cauce ajustado','Obras y estructuras · zoom 13+','Flechas de viento'];
-$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Fondo estimado sin sondas · Obras © OpenStreetMap y PNOA</small>';
+$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Fondo estimado sin sondas · V20 · Obras orientativas © OpenStreetMap y PNOA</small>';
 $('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Pesca y profundidad</h3><p>El azul oscuro indica mayor profundidad relativa. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico. No sirven para navegar.</p><p>Pesca compara zonas según la especie y las condiciones. La gráfica orienta sobre horas por luz, temperatura superficial estimada y viento. No predice capturas. Mantén pulsado el agua para ver los motivos.</p><button id="bio17">Alimento y especies</button>');
 $('bio17').onclick=()=>openPanel('fish');
 document.querySelector('.fish-explorer').hidden=true;
@@ -2346,14 +2383,14 @@ function enqueue(){
 }
 function flush(){if(!pending)return;waiting=true;worker.postMessage(pending);pending=null}
 function onResult({data:m}){
- if(m.type==='point')return explain(m);
+ if(m.type==='water20'){updateWater20(m.series);return} if(m.type==='point')return explain(m);
  if(m.type==='depth'){
   if(level!==m.level)return;
   depth=raster(m.px,true);ready=true;$('status17').textContent='';paint17();enqueue();return;
  }
  waiting=false;if(pending){flush();return}
  if(m.seq!==seq)return;
- heat=raster(m.px,false);last=m;
+ heat=raster(m.px,false);last=m;$('tip20').textContent=tip20(m,$('target17').value,!!season());
  $('status17').textContent='';
  $('water17').textContent=m.water==null?'Agua sin dato':'Agua ≈ '+m.water.toFixed(1)+'° '+(m.change>.2?'↗':m.change<-.2?'↘':'');
  $('chart17').innerHTML=m.times.map((v,k)=>'<i style="height:'+Math.max(3,v)+'%" title="'+k+' h"></i>').join('');
@@ -2372,6 +2409,8 @@ function activateLevel(k){
 }
 function start(){
  if(!worker||!core)return;
+ const days=Array.from({length:17},(_,j)=>new Date(Date.parse(clock[0])+(j-14)*86400000).toISOString().slice(0,10));
+ updateWater20(days.map(day=>core.thermal.history[day]));
  worker.postMessage({type:'base',data:core});extras();
  activateLevel(real);
  const local=owner;
@@ -2380,8 +2419,8 @@ function start(){
   met=d.hourly;worker.postMessage({type:'weather',hourly:met});enqueue();
  }).catch(()=>{});
  const [w,s,e,n]=core.box;
- fetch('https://api.open-meteo.com/v1/forecast?latitude='+((s+n)/2).toFixed(5)+'&longitude='+((w+e)/2).toFixed(5)+'&daily=temperature_2m_mean,shortwave_radiation_sum,wind_speed_10m_mean&past_days=60&forecast_days=3&timezone=Europe%2FMadrid',{signal:AbortSignal.timeout(10000)}).then(x=>x.json()).then(d=>{
-  if(owner===local&&d.daily){worker.postMessage({type:'thermal',daily:d.daily,dates:clock});enqueue()}
+ fetch('https://api.open-meteo.com/v1/forecast?latitude='+((s+n)/2).toFixed(5)+'&longitude='+((w+e)/2).toFixed(5)+'&daily=temperature_2m_mean,shortwave_radiation_sum,wind_speed_10m_mean&past_days=74&forecast_days=3&timezone=Europe%2FMadrid',{signal:AbortSignal.timeout(10000)}).then(x=>x.json()).then(d=>{
+  if(owner===local&&d.daily){worker.postMessage({type:'thermal',daily:d.daily,dates:days});enqueue()}
  }).catch(()=>{});
 }
 function fit17(){
@@ -2437,7 +2476,7 @@ function change(next){
  if(next==='fish'||!last)enqueue();
 }
 nav.onclick=e=>{const el=e.target.closest('button');if(el){if(el.dataset.tab==='fish'&&mode==='levels')sim=false;change(el.dataset.tab===mode&&mode==='fish'?'explore':el.dataset.tab)}};
-$('levelButton').onclick=()=>change('levels');
+
 window.photo17=k=>{change('levels');photo(k)};
 $('series17').onclick=()=>{stop();openPanel('history')};
 $('reset17').onclick=()=>{stop();sim=false;photo(real);activateLevel(real);openPanel('level')};

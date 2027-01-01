@@ -50,6 +50,12 @@
     ? terrain.findIndex(layer => roads.has(layer.id)) : firstInfrastructure;
   const position = shorePosition < 0 ? terrain.length : shorePosition;
   style.layers = [...terrain.slice(0, position), lineHalo, lines, ...terrain.slice(position), ...symbols];
+  // Los canales cartográficos pueden extenderse por el agua sin representar obras.
+  const canal=style.layers.find(x=>x.id==='canal_nosub');
+  if(canal){
+    style.layers.splice(style.layers.indexOf(canal),1);
+    style.layers.splice(style.layers.indexOf(lineHalo),0,canal);
+  }
   let gl;
   let loaded = false;
   let failed = false;
