@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><script>if(["alcantara","cijara","fresneda-i","fresneda-ii","garcia-de-sola","la-cabezuela","la-serena","orellana","penarroya","puerto-de-vallehermoso","torre-de-abraham","vega-del-jabalon"].includes(new URLSearchParams(location.search).get("embalse")))location.replace("clasico.html"+location.search+location.hash)</script>
+<head><script>if(["alcantara","cijara","fresneda-i","fresneda-ii","garcia-de-sola","la-cabezuela","la-serena","orellana","puerto-de-vallehermoso","torre-de-abraham","vega-del-jabalon"].includes(new URLSearchParams(location.search).get("embalse")))location.replace("clasico.html"+location.search+location.hash)</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#293346">
@@ -2191,7 +2191,7 @@ window.addEventListener('pagehide', stopLocation);
     if (dialog.open) dialog.close();
     closeExplore();
     openPanel(null, false);
-    const destination=DATA[entry.index].id; if(["alcantara","cijara","fresneda-i","fresneda-ii","garcia-de-sola","la-cabezuela","la-serena","orellana","penarroya","puerto-de-vallehermoso","torre-de-abraham","vega-del-jabalon"].includes(destination)){location.assign(new URL("clasico.html?embalse="+encodeURIComponent(publicReservoirId(destination)),document.baseURI));return} choose(entry.index);
+    const destination=DATA[entry.index].id; if(["alcantara","cijara","fresneda-i","fresneda-ii","garcia-de-sola","la-cabezuela","la-serena","orellana","puerto-de-vallehermoso","torre-de-abraham","vega-del-jabalon"].includes(destination)){location.assign(new URL("clasico.html?embalse="+encodeURIComponent(publicReservoirId(destination)),document.baseURI));return} choose(entry.index);
     $('openCatalog').focus({preventScroll: true});
   }
 
@@ -2369,9 +2369,9 @@ const nav=document.createElement('nav');nav.className='tabs nav17';nav.setAttrib
 document.querySelector('.tabs').classList.add('old17');document.querySelector('main').append(nav);
 const modes=['explore','fish','levels','info'];
 nav.innerHTML=['Explorar','Dónde pescar','Niveles','Info'].map((name,k)=>'<button data-tab="'+modes[k]+'"><svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg><span>'+name+'</span></button>').join('');
-const options=['Profundidad relativa','Curvas estimadas','Cauce ajustado','Obras y estructuras · zoom 13+','Flechas de viento'];
+const options=['Profundidad relativa','Curvas estimadas','Cauce estimado','Obras y estructuras · zoom 13+','Flechas de viento'];
 $('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Profundidad relativa · fondo estimado sin sondas · V27 · Obras orientativas © OpenStreetMap y PNOA</small>';
-$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Pesca y profundidad</h3><p>En Niveles, Simular conserva el fondo elegido. El azul representa el agua simulada. Al bajar el nivel se descubre el mapa histórico MTN50 del IGN, con alineación aproximada. La línea turquesa es el antiguo cauce estimado. Desactiva «Mapa antiguo al vaciar» para ver el terreno en ocre. El triángulo indica el último llenado registrado. Por debajo de la foto mínima se extrapola el fondo. Por encima de la máxima se mantiene el perímetro conocido. El azul oscuro indica mayor profundidad relativa. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico cuando hay un trazado ajustado. No sirven para navegar.</p><p>«Dónde pescar» compara zonas según la especie y las condiciones. La gráfica orienta sobre horas por luz, temperatura superficial estimada y viento. No predice capturas. Mantén pulsado el agua para ver los motivos.</p><button id="bio17">Alimento y especies</button>');
+$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Pesca y profundidad</h3><p>En Niveles, Simular conserva el fondo elegido. El azul representa el agua simulada. Al bajar el nivel se descubre el mapa histórico MTN50 del IGN, con alineación aproximada. La línea turquesa estima el cauce por la forma del vaso y las trazas del mapa antiguo. Puede no coincidir con su recorrido real. Desactiva «Mapa antiguo al vaciar» para ver el terreno en ocre. El triángulo indica el último llenado registrado. Por debajo de la foto mínima se extrapola el fondo. Por encima de la máxima se mantiene el perímetro conocido. El azul oscuro indica mayor profundidad relativa. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico cuando hay un trazado ajustado. No sirven para navegar.</p><p>«Dónde pescar» compara zonas según la especie y las condiciones. La gráfica orienta sobre horas por luz, temperatura superficial estimada y viento. No predice capturas. Mantén pulsado el agua para ver los motivos.</p><button id="bio17">Alimento y especies</button>');
 $('bio17').onclick=()=>openPanel('fish');
 document.querySelector('.fish-explorer').hidden=true;
 $('contourOpacity').value=40;refreshContours();
