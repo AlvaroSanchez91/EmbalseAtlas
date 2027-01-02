@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#293346">
   <meta name="description" content="Atlas gratuito de embalses. Explora sus orillas observadas por satélite y consulta el histórico de llenado.">
-  <title>V31 · Embalse Atlas · Atlas gratuito de embalses</title>
+  <title>V33 · Embalse Atlas · Atlas gratuito de embalses</title>
   <link rel="canonical" href="https://alvarosanchez91.github.io/EmbalseAtlas/">
   <link rel="icon" href="assets/embalse-atlas.svg">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
@@ -265,7 +265,7 @@ main .nav17{overflow:visible;z-index:3}
       <div id="chart17" aria-hidden="true"></div>
       <input type="range" min="0" max="23" step="1" id="clock17" aria-label="Hora del análisis">
       <div class="row17"><small>00 h</small><button id="best17"></button><small>23 h</small></div>
-      <div id="details17"></div><div id="tip20"></div><div id="hint28"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 10l5 13 2-6 6-2z" fill="#ffab6d"/></svg>Toca el agua para ver qué influye aquí</div>
+      <div id="details17"></div><div hidden id="band33" style="text-align:center;font-size:12px;color:#0b5760;background:#e6f5f4;border-radius:8px;padding:5px;font-weight:650"></div><div id="tip20"></div><div id="hint28"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 10l5 13 2-6 6-2z" fill="#ffab6d"/></svg>Toca el agua para ver qué influye aquí</div>
     </div>
     <div id="levels17">
  <div class="row17" id="views21">
@@ -2388,8 +2388,8 @@ document.querySelector('.tabs').classList.add('old17');document.querySelector('m
 const modes=['explore','fish','levels','info'];
 nav.innerHTML=['Explorar','Hábitat','Niveles','Info'].map((name,k)=>'<button data-tab="'+modes[k]+'"><svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg><span>'+name+'</span></button>').join('');
 const options=['Profundidad relativa','Curvas estimadas','Cauce estimado','Obras y estructuras · zoom 13+','Flechas de viento','Vestigios · MTN histórico · zoom 13+'];
-$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Profundidad relativa · fondo estimado sin sondas · V31 · Obras orientativas © OpenStreetMap y PNOA</small>';
-$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Hábitat y profundidad</h3><p>En Niveles, Simular conserva el fondo elegido. El azul representa el agua simulada. Al bajar el nivel se descubre el mapa histórico MTN50 del IGN, con alineación aproximada. La línea turquesa estima el cauce por la forma del vaso y las trazas del mapa antiguo. Puede no coincidir con su recorrido real. Desactiva «Mapa antiguo al vaciar» para ver el terreno en ocre. El triángulo indica el último llenado registrado. Por debajo de la foto mínima se extrapola el fondo. Por encima de la máxima se mantiene el perímetro conocido. El azul oscuro indica mayor profundidad relativa. Toca el agua para estimar la distancia al fondo al nivel de referencia. Se ajustan los desniveles por variación de volumen y superficie. Bajo la orilla más baja se reparte el volumen restante según un relieve hipotético. La malla indica resolución horizontal, no precisión vertical. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico cuando hay un trazado ajustado. No sirven para navegar.</p><p>«Hábitat» compara zonas según la especie y las condiciones. «Hábitat potencial» reúne los factores en un índice de afinidad, no un porcentaje de probabilidad. La gráfica compara las horas según la luz, la temperatura superficial estimada y el viento. El modelo no confirma la presencia de peces. La verticalidad estima la pendiente en tramos de unos 32 y 78 m, contrastada con la separación de las orillas y el relieve emergido del IGN. Bajo la foto más baja hay más incertidumbre. «Puntas sumergidas» busca prolongaciones del terreno con agua más profunda a ambos lados. Es una hipótesis de relieve, no una medición. Los iconos sepia de borde discontinuo señalan construcciones del mapa histórico. Su conservación es desconocida y no influyen en la puntuación. En «Hábitat», toca el agua para ver los motivos y elige una barra para ver su efecto en el mapa.</p><button id="bio17">Alimento y especies</button>');
+$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Profundidad relativa · fondo estimado sin sondas · V33 · Obras orientativas © OpenStreetMap y PNOA</small>';
+$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Hábitat y profundidad</h3><p>En Niveles, Simular conserva el fondo elegido. El azul representa el agua simulada. Al bajar el nivel se descubre el mapa histórico MTN50 del IGN, con alineación aproximada. La línea turquesa estima el cauce por la forma del vaso y las trazas del mapa antiguo. Puede no coincidir con su recorrido real. Desactiva «Mapa antiguo al vaciar» para ver el terreno en ocre. El triángulo indica el último llenado registrado. Por debajo de la foto mínima se extrapola el fondo. Por encima de la máxima se mantiene el perímetro conocido. El azul oscuro indica mayor profundidad relativa. Toca el agua para estimar la distancia al fondo al nivel de referencia. Se ajustan los desniveles por variación de volumen y superficie. Bajo la orilla más baja se reparte el volumen restante según un relieve hipotético. La malla indica resolución horizontal, no precisión vertical. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico cuando hay un trazado ajustado. No sirven para navegar.</p><p>«Hábitat» compara zonas según la especie y las condiciones. «Hábitat potencial» reúne los factores en un índice de afinidad, no un porcentaje de probabilidad. La gráfica compara las horas según la luz, la temperatura superficial estimada y el viento. El modelo no confirma la presencia de peces. «Afinidad por fondo» compara la profundidad del vaso con una preferencia gradual por especie, estación, hora y temperatura superficial. La franja reúne profundidades que alcanzan el 80 % del máximo del perfil teórico. No indica la profundidad de natación. Se desconocen el oxígeno y la temperatura a cada profundidad. «Profundidad relativa» solo representa relieve. La verticalidad estima la pendiente en tramos de unos 32 y 78 m, contrastada con la separación de las orillas y el relieve emergido del IGN. Bajo la foto más baja hay más incertidumbre. «Puntas sumergidas» busca prolongaciones del terreno con agua más profunda a ambos lados. Es una hipótesis de relieve, no una medición. Los iconos sepia de borde discontinuo señalan construcciones del mapa histórico. Su conservación es desconocida y no influyen en la puntuación. En «Hábitat», toca el agua para ver los motivos y elige una barra para ver su efecto en el mapa.</p><button id="bio17">Alimento y especies</button>');
 $('bio17').onclick=()=>openPanel('fish');
 document.querySelector('.fish-explorer').hidden=true;
 $('contourOpacity').value=40;refreshContours();
@@ -2398,7 +2398,7 @@ const packs=new Map(),layers=L.layerGroup().addTo(map),wind=L.layerGroup().addTo
 const opt=k=>$('opt17'+k).checked;
 const pane=map.createPane('raster17');pane.style.pointerEvents='none';
 const err=()=>{$('status17').textContent='No se pudo preparar esta capa. Vuelve a abrir el embalse.'};
-const load=(id,file)=>{const s=document.createElement('script');s.src=new URL('assets/atlas18/'+id+'/'+file+'.js?v=29',document.baseURI);s.onload=()=>s.remove();s.onerror=err;document.head.append(s)};
+const load=(id,file)=>{const s=document.createElement('script');s.src=new URL(file==='motor'?'assets/atlas18/motores33/'+id+'.js':'assets/atlas18/'+id+'/'+file+'.js?v=29',document.baseURI);s.onload=()=>s.remove();s.onerror=err;document.head.append(s)};
 const path=([x,y])=>contourLatLng([x/core.w,y/core.h],core.box);
 function dates(){
  const dt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit'}).format(new Date());
@@ -2976,6 +2976,7 @@ const picker25=$('recipe17'),back25=document.createElement('button');
 back25.id='back25';back25.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>Volver a Hábitat';back25.hidden=true;
 $('dock17').append(back25);
 let strategy25=0;
+picker25.add(new Option('Afinidad por fondo','fit33'));
 for(const [title,entries] of [
  ['Relieve y orillas',[[0,'Profundidad relativa'],[1,'Verticalidad'],[2,'Reculas'],[3,'Puntas'],[11,'Puntas sumergidas'],[4,'Playas'],[5,'Estrechamientos']]],
  ['Cobertura',[[6,'Vegetación potencial'],[9,'Estructuras'],[10,'Islas sumergidas']]],
@@ -2988,7 +2989,8 @@ for(const [title,entries] of [
 function lens25(){
  if(picker25.selectedIndex<4)strategy25=picker25.selectedIndex;
  const detail=picker25.selectedIndex>=4,impact=picker25.value.startsWith('impact');
- const hints={'raw:11':'Posibles crestas bajo el agua · toca para consultar','raw:1':'Pendiente estimada · toca para consultar','raw:3':'Salientes de orilla y sumergidos · toca el agua'};
+ const hints={'fit33':'Afinidad por profundidad · cambia la especie o estación','raw:0':'Relieve físico · independiente de la especie','raw:11':'Posibles crestas bajo el agua · toca para consultar','raw:1':'Pendiente estimada · toca para consultar','raw:3':'Salientes de orilla y sumergidos · toca el agua'};
+ $('band33').hidden=true;
  $('hint28').lastChild.textContent=hints[picker25.value]||'Toca el agua para ver qué influye aquí';
  back25.hidden=picker25.selectedIndex===0;
  if(mode==='fish'){
@@ -3016,7 +3018,20 @@ function onResult({data:m}){
  }
  waiting=false;if(pending){flush();return}
  if(m.seq!==seq)return;
- heat=raster(m.px,false);last=m;$('tip20').textContent=(r.id==='fresneda-i'?'Orilla de referencia · '+r.items[level+offset27()].date+' · ':'')+tip20(m,$('target17').value,!!season());
+ heat=raster(m.px,false);last=m;
+ $('band33').hidden=!(picker25.value==='fit33'||picker25.value==='impact:0');
+ $('band33').textContent=m.band33+' · Estimación del hábitat';$('tip20').textContent=(r.id==='fresneda-i'?'Orilla de referencia · '+r.items[level+offset27()].date+' · ':'')+tip20(m,$('target17').value,!!season());
+ if(!$('band33').hidden){
+  const bass=$('target17').value==='bass';
+  const explanation=[
+    'Frío · más peso en fondos intermedios y profundos',
+    'Primavera · mayor afinidad por fondos someros',
+    bass?'Verano · más fondo al mediodía, menos al amanecer':'Verano · mayor peso de aguas frescas, sin medir el oxígeno',
+    'Otoño · franja amplia que cambia al enfriarse el agua'
+  ];
+  $('tip20').textContent=explanation[$('date17').selectedIndex-3]||(!Number.isFinite(m.water)?'Sin temperatura de agua · estimación por calendario y hora':m.water>(bass?24:19)?'Superficie cálida · mayor peso de fondos más profundos':'Temperatura superficial estimada · transición estacional');
+  $('hint28').lastChild.textContent='Profundidad del fondo, no del pez · toca el agua';
+ }
  $('status17').textContent='';
  $('water17').textContent=m.water==null?'Agua sin dato':'Agua ≈ '+m.water.toFixed(1)+'° '+(m.change>.2?'↗':m.change<-.2?'↘':'');
  $('chart17').innerHTML=m.times.map((v,k)=>'<i style="height:'+Math.max(3,v)+'%" title="'+k+' h"></i>').join('');
