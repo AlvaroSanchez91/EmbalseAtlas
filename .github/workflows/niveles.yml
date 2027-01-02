@@ -1,0 +1,35 @@
+name: Niveles MITECO
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '21 16 * * 3,5'
+  push:
+    branches: [main]
+    paths: ['scripts/niveles.py', 'scripts/estaciones.json', '.github/workflows/niveles.yml']
+permissions:
+  contents: write
+concurrency: niveles-miteco
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /assets/historicos.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install access-parser==0.0.6
+          curl -fLSs --retry 3 -o /tmp/niveles.zip 'https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/evaluacion-de-los-recursos-hidricos/boletin-hidrologico/Historico-de-embalses/BD-Embalses.zip'
+          python scripts/niveles.py /tmp/niveles.zip
+          git add assets/historicos.js
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualizar series semanales de MITECO"
+          git push origin HEAD:main

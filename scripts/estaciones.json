@@ -1,0 +1,77 @@
+{
+  "alcantara": [
+    "Alcántara",
+    "Tajo",
+    null
+  ],
+  "cijara": [
+    "Cijara",
+    "Guadiana",
+    null
+  ],
+  "el-vicario": [
+    "El Vicario",
+    "Guadiana",
+    null
+  ],
+  "fresneda-ii": [
+    "Fresneda",
+    "Guadalquivir",
+    19
+  ],
+  "garcia-de-sola": [
+    "García de Sola",
+    "Guadiana",
+    null
+  ],
+  "gasset": [
+    "Gasset",
+    "Guadiana",
+    null
+  ],
+  "la-cabezuela": [
+    "La Cabezuela",
+    "Guadiana",
+    null
+  ],
+  "la-serena": [
+    "La Serena",
+    "Guadiana",
+    null
+  ],
+  "mequinenza-v2": [
+    "Mequinenza",
+    "Ebro",
+    1534
+  ],
+  "montoro": [
+    "Montoro",
+    "Guadalquivir",
+    null
+  ],
+  "orellana": [
+    "Orellana",
+    "Guadiana",
+    null
+  ],
+  "penarroya": [
+    "Peñarroya",
+    "Guadiana",
+    null
+  ],
+  "puerto-de-vallehermoso": [
+    "Pto. Vallehermoso",
+    "Guadiana",
+    null
+  ],
+  "torre-de-abraham": [
+    "Torre de Abrahán",
+    "Guadiana",
+    null
+  ],
+  "vega-del-jabalon": [
+    "Vega del Jabalón",
+    "Guadiana",
+    null
+  ]
+}
