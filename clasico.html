@@ -1,6 +1,6 @@
 ﻿<!doctype html>
 <html lang="es">
-<head><script>if(["gasset","el-vicario","montoro","mequinenza-v2","mequinenza","penarroya","la-cabezuela","fresneda-ii","torre-de-abraham"].includes(new URLSearchParams(location.search).get("embalse")))location.replace("index.html"+location.search+location.hash)</script>
+<head><script>if(["gasset","el-vicario","montoro","mequinenza-v2","mequinenza","penarroya","la-cabezuela","fresneda-ii","torre-de-abraham","vega-del-jabalon"].includes(new URLSearchParams(location.search).get("embalse")))location.replace("index.html"+location.search+location.hash)</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#293346">
@@ -356,7 +356,7 @@
     if (dialog.open) dialog.close();
     closeExplore();
     openPanel(null, false);
-    const destination=DATA[entry.index].id; if(["gasset","el-vicario","montoro","mequinenza-v2","mequinenza","penarroya","la-cabezuela","fresneda-ii","torre-de-abraham"].includes(destination)){location.assign(new URL("index.html?embalse="+encodeURIComponent(publicReservoirId(destination)),location.href));return} choose(entry.index);
+    const destination=DATA[entry.index].id; if(["gasset","el-vicario","montoro","mequinenza-v2","mequinenza","penarroya","la-cabezuela","fresneda-ii","torre-de-abraham","vega-del-jabalon"].includes(destination)){location.assign(new URL("index.html?embalse="+encodeURIComponent(publicReservoirId(destination)),location.href));return} choose(entry.index);
     $('openCatalog').focus({preventScroll: true});
   }
 

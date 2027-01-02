@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><script>if(["alcantara","cijara","fresneda-i","garcia-de-sola","la-serena","orellana","puerto-de-vallehermoso","vega-del-jabalon"].includes(new URLSearchParams(location.search).get("embalse")))location.replace("clasico.html"+location.search+location.hash)</script>
+<head><script>if(["alcantara","cijara","fresneda-i","garcia-de-sola","la-serena","orellana","puerto-de-vallehermoso"].includes(new URLSearchParams(location.search).get("embalse")))location.replace("clasico.html"+location.search+location.hash)</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#293346">
@@ -2191,7 +2191,7 @@ window.addEventListener('pagehide', stopLocation);
     if (dialog.open) dialog.close();
     closeExplore();
     openPanel(null, false);
-    const destination=DATA[entry.index].id; if(["alcantara","cijara","fresneda-i","garcia-de-sola","la-serena","orellana","puerto-de-vallehermoso","vega-del-jabalon"].includes(destination)){location.assign(new URL("clasico.html?embalse="+encodeURIComponent(publicReservoirId(destination)),document.baseURI));return} choose(entry.index);
+    const destination=DATA[entry.index].id; if(["alcantara","cijara","fresneda-i","garcia-de-sola","la-serena","orellana","puerto-de-vallehermoso"].includes(destination)){location.assign(new URL("clasico.html?embalse="+encodeURIComponent(publicReservoirId(destination)),document.baseURI));return} choose(entry.index);
     $('openCatalog').focus({preventScroll: true});
   }
 
@@ -2405,7 +2405,7 @@ function label(){
  $('expand18').textContent=$('target17').selectedOptions[0].text+' · '+selected+' · '+$('hour17').textContent+'  ⌃';
  const j=met?.time.indexOf(clock[$('date17').selectedIndex]+'T'+$('hour17').textContent)??-1;
  arrows=season()?{deg:270,speed:10}:j>=0?{deg:met.wind_direction_10m[j],speed:met.wind_speed_10m[j]}:null;
- $('details17').textContent=(sim?'Simulación '+r.items[level]?.label+' % · ':'')+(season()?'Simulación · nubes 30 % · viento hacia E 10 km/h':j<0?'Sin previsión · escenario orientativo':'Aire '+Math.round(met.temperature_2m[j])+' °C · viento '+Math.round(arrows.speed)+' km/h · lluvia '+(met.precipitation_probability[j]??'—')+' %');
+ $('details17').textContent=(sim?'Simulación '+r.items[level+offset27()]?.label+(r.id==='fresneda-i'?' · ':' % · '):'')+(season()?'Simulación · nubes 30 % · viento hacia E 10 km/h':j<0?'Sin previsión · escenario orientativo':'Aire '+Math.round(met.temperature_2m[j])+' °C · viento '+Math.round(arrows.speed)+' km/h · lluvia '+(met.precipitation_probability[j]??'—')+' %');
  [...$('chart17').children].forEach((el,k)=>el.style.background=k===hour?'#f2752a':'');
 }
 function arrowsDraw(){
@@ -2424,7 +2424,7 @@ function cell(ll){
  const [a,b,c,d]=core.box,f=t=>Math.asinh(Math.tan(t*Math.PI/180));
  return [Math.floor((ll.lng-a)/(c-a)*core.w),Math.floor((f(d)-f(ll.lat))/(f(d)-f(b))*core.h)];
 }
-window.waterMask25=(res,item)=>res===owner&&depth?.ctx&&owner.items[level]?.date===item.date?{box:core.box,img:depth.ctx.canvas}:null;
+window.waterMask25=(res,item)=>res===owner&&depth?.ctx&&owner.items[level+offset27()]?.date===item.date?{box:core.box,img:depth.ctx.canvas}:null;
 function raster(px,keep){
  const canvas=document.createElement('canvas');canvas.width=core.w;canvas.height=core.h;
  const ctx=canvas.getContext('2d',{willReadFrequently:keep});ctx.putImageData(new ImageData(px,core.w,core.h),0,0);
@@ -2476,7 +2476,7 @@ function elevations27(d){
  return Float32Array.from(height);
 }
 function basin21(d,photos){
- const levels=photos.map(p=>p.percent);
+ const levels=d.relative||photos.slice(offset27()).map(p=>p.percent);
  const terrain=Uint8Array.from(atob(d.terrain),c=>c.charCodeAt(0));
  const ids=[],height=d.elevations,hist=new Map();
  for(let k=0;k<terrain.length;k++)if(terrain[k]<=6*d.v.at(-1)){
@@ -2506,7 +2506,7 @@ function basin21(d,photos){
   }
   const i=upper(pct,p);
   const v=storage[i]+(storage[i+1]-storage[i])*(p-pct[i])/(pct[i+1]-pct[i]);
-  const k=upper(volumes,v);
+  if(d.relative)return knots[Math.min(knots.length-1,upper(areas,p*ids.length/100))];const k=upper(volumes,v);
   return knots[k]+(v-volumes[k])/areas[k];
  }
  return {ids:Int32Array.from(ids),height:Float32Array.from(height),bottom,top,levels,surface};
@@ -2780,16 +2780,24 @@ let basin=null,simPage=true,anim21=0,touched21=false,draw21=0;
 const active21=()=>mode==='levels'&&simPage;
 const meter=$('fill21'),fmt21=p=>Number(p).toLocaleString('es-ES',{maximumFractionDigits:1})+' %';
 const actual21=()=>Number.isFinite(recentWater20)?recentWater20:null;
+const offset27=()=>['vega-del-jabalon','fresneda-i'].includes(r.id)?1:0;
+const reading27=j=>r.id==='fresneda-i'?(core?.relative?.[j-1]??0):r.items[j].percent;
 function marks21(){
+ $('history21').hidden=$('reset17').hidden=$('now21').hidden=r.id==='fresneda-i';
+
  const current=actual21();
  $('now21').disabled=current===null;
  $('now21').textContent=current===null?'Sin registro':'Último · '+fmt21(current);
- $('ticks21').innerHTML=r.items.map(o=>'<i style="left:'+o.percent+'%"></i>').join('')+(current===null?'':'<b style="left:'+Math.min(100,current)+'%"></b>');
- if(!touched21)meter.value=current??r.items[real]?.percent??0;
+ $('ticks21').innerHTML=r.items.map((o,j)=>'<i style="left:'+reading27(j)+'%"></i>').join('')+(current===null?'':'<b style="left:'+Math.min(100,current)+'%"></b>');
+ if(!touched21)meter.value=current??reading27(real)??0;
 }
 function label21(){
- const p=+meter.value,lo=r.items[0].percent,hi=r.items.at(-1).percent;
+ const p=+meter.value,lo=reading27(offset27()),hi=reading27(r.items.length-1);
  $('amount21').textContent=fmt21(p);
+ if(r.id==='fresneda-i'){
+  $('note21').textContent='Superficie relativa a la mayor foto · volumen desconocido';
+  meter.setAttribute('aria-valuetext',fmt21(p)+' de superficie relativa');return
+ }
  meter.setAttribute('aria-valuetext',fmt21(p)+' de llenado simulado');
  $('note21').textContent=!core?'Cargando relieve…':!p?'Vaso vacío · fondo estimado':p<lo-.05?'Fondo estimado por debajo del '+fmt21(lo):p>hi+.05?'Orilla limitada a la mayor foto · '+fmt21(hi):'Orilla interpolada · marcas grises = fotos';
 }
@@ -2828,12 +2836,12 @@ function tab21(simulate){
 $('tabSim21').onclick=()=>{
  if(simPage)return;
  map.closePopup();probe=null;
- select21(r.items[i].percent);tab21(true);
+ select21(reading27(i));tab21(true);
  $('background').value=previous;back(true);
 };
 $('tabPhoto21').onclick=()=>{
  if(!simPage)return;
- const nearest=r.items.reduce((k,v,j)=>Math.abs(v.percent-meter.value)<Math.abs(r.items[k].percent-meter.value)?j:k,0);
+ const nearest=r.items.reduce((k,v,j)=>Math.abs(reading27(j)-meter.value)<Math.abs(reading27(k)-meter.value)?j:k,0);
  previous=$('background').value;
  tab21(false);$('background').value='selected';photo(nearest);
 };
@@ -2959,7 +2967,7 @@ function onResult({data:m}){
  }
  waiting=false;if(pending){flush();return}
  if(m.seq!==seq)return;
- heat=raster(m.px,false);last=m;$('tip20').textContent=tip20(m,$('target17').value,!!season());
+ heat=raster(m.px,false);last=m;$('tip20').textContent=(r.id==='fresneda-i'?'Orilla de referencia · '+r.items[level+offset27()].date+' · ':'')+tip20(m,$('target17').value,!!season());
  $('status17').textContent='';
  $('water17').textContent=m.water==null?'Agua sin dato':'Agua ≈ '+m.water.toFixed(1)+'° '+(m.change>.2?'↗':m.change<-.2?'↘':'');
  $('chart17').innerHTML=m.times.map((v,k)=>'<i style="height:'+Math.max(3,v)+'%" title="'+k+' h"></i>').join('');
@@ -2969,7 +2977,7 @@ function onResult({data:m}){
  label();if(mode==='fish'){paint17();arrowsDraw()}
  if(probe)ask();
 }
-function activateLevel(k){
+function activateLevel(k){k=Math.max(0,k-offset27());
  if(!core||k===level)return;
  level=k;ready=false;depth=heat=last=null;pending=null;seq++;paint17();wind.clearLayers();
  if(mode!=='levels')$('status17').textContent='Preparando el fondo…';
@@ -3019,7 +3027,7 @@ window.motor17=(id,code)=>{
 function stop(){clearInterval(play);play=null;$('play17').textContent='▶'}
 function photo(k){
  probe=null;map.closePopup();const n=r.items.length;show((k+n)%n);$('range17').value=i;
- $('label17').textContent=r.items[i].label+' % · '+r.items[i].date.split('-').reverse().join('/');
+ $('use17').disabled=i<offset27();$('label17').textContent=(r.id==='fresneda-i'?'':r.items[i].label+' % · ')+r.items[i].date.split('-').reverse().join('/');
 }
 function change(next){
  openPanel(null,false);stop();map.closePopup();probe=null;
@@ -3040,7 +3048,7 @@ function change(next){
  labels[0].textContent=next==='fish'?'Menor interés':'Somero';labels[1].textContent=next==='fish'?'Mayor interés':'Profundo';
  $('key17').hidden=mode==='explore'&&!opt(0);
  if(next==='explore'){sim=false;activateLevel(real)}
- if(next==='fish'&&!sim&&level!==real)activateLevel(real);
+ if(next==='fish'&&!sim&&level!==real-offset27())activateLevel(real);
  $('status17').textContent=next==='fish'&&!heat?'Calculando zonas…':'';
  document.dispatchEvent(new CustomEvent('fishzoneschange',{detail:next!=='explore'}));
  extras();paint17();arrowsDraw();
@@ -3087,7 +3095,7 @@ window.probe17=(ll,content)=>{
   msg.textContent='Simulación · '+fmt21(p)+' · '+(!inside?'Fuera del vaso conocido':wet?'Agua estimada':'En seco');
   card.prepend(msg);return;
  }
- if(mode==='levels'){stop();activateLevel(i);}
+ if(mode==='levels'){stop();if(i<offset27())return;activateLevel(i);}
  const [x,y]=cell(ll);probe={x,y,card,id:++pointId,share};
  if(!last||waiting){
   const progress=document.createElement('small');progress.textContent='Consultando el punto…';card.append(progress);
@@ -3099,7 +3107,7 @@ function explain(m){
  if(!m.bars){probe.card.replaceChildren(probe.share);return}
  const {card,share}=probe,span=Math.max(1,...m.bars.map(b=>Math.abs(b[1])));
  card.innerHTML='<strong>'+$('target17').selectedOptions[0].text+' · '+m.score+'/100</strong><small>Profundidad relativa '+m.depth+'/100 · orilla ≈ '+m.dist+' m</small><p>Supera al '+m.rank+' % del agua · '+$('date17').selectedOptions[0].text+' '+$('hour17').textContent+'</p>'+m.bars.map(([s,v,k])=>'<button type="button" class="delta" data-factor="'+k+'">'+s+' ›'+'<i><b style="'+(v<0?'right:50%;background:#c05b3a':'left:50%;background:#15857b')+';width:'+Math.abs(v)*50/span+'%"></b></i><span>'+(v>0?'+':'')+v.toFixed(1)+'</span></button>').join('')+'<small>Toca una barra para ver su efecto frente a la media · '+picker25.options[strategy25].text+'</small>';
- if(mode==='levels'||sim)card.insertAdjacentHTML('beforeend','<small>Simulación al '+r.items[level].label+' %</small>');
+ if(mode==='levels'||sim)card.insertAdjacentHTML('beforeend','<small>Simulación al '+r.items[level+offset27()].label+(r.id==='fresneda-i'?'</small>':' %</small>'));
  for(const btn of card.querySelectorAll('[data-factor]'))btn.onclick=()=>{
   const k=+btn.dataset.factor,name=m.bars.find(v=>v[2]===k)[0];
   picker25.querySelector('[value^="impact:"]')?.remove();
@@ -3117,7 +3125,7 @@ function reset17(){
  ready=waiting=sim=false;packs.clear();owner=r;level=-1;
  $('date17').selectedIndex=0;clock=dates();box.hidden=false;
  $('range17').max=r.items.length-1;
- real=Math.max(0,r.items.findIndex(o=>o.date===latestShoreDate));
+ real=r.id==='fresneda-i'?r.items.length-1:Math.max(offset27(),r.items.findIndex(o=>o.date===latestShoreDate));
  change('explore');$('status17').textContent='Preparando el embalse…';
  const source=r;
  loadHistory().then(history=>{
