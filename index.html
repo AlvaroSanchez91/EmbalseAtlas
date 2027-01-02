@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#293346">
   <meta name="description" content="Atlas gratuito de embalses. Explora sus orillas observadas por satélite y consulta el histórico de llenado.">
-  <title>V29 · Embalse Atlas · Atlas gratuito de embalses</title>
+  <title>V30 · Embalse Atlas · Atlas gratuito de embalses</title>
   <link rel="canonical" href="https://alvarosanchez91.github.io/EmbalseAtlas/">
   <link rel="icon" href="assets/embalse-atlas.svg">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
@@ -143,7 +143,13 @@ main .nav17{overflow:visible;z-index:3}
 #p17{max-height:min(46dvh,410px);overflow:auto}
 #hint28{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:650;line-height:1.3;color:#763506;background:#fff0df;border-radius:8px;margin-top:5px;padding:5px}
 #hint28 svg{width:16px;height:16px;flex-shrink:0}
-</style><style>#extra17 label[hidden]{display:none}.historic28{background:#713e27;border-radius:50%;border:2px dashed #ffdf97;box-shadow:0 1px 5px #142336aa;box-sizing:border-box}.historic28 svg{display:block;width:100%;height:100%}</style></head>
+</style><style>#extra17 label[hidden]{display:none}.historic28{background:#713e27;border-radius:50%;border:2px dashed #ffdf97;box-shadow:0 1px 5px #142336aa;box-sizing:border-box}.historic28 svg{display:block;width:100%;height:100%}</style><style>
+#mapSection #atlas17 #back25{position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;width:max-content;max-width:100%;margin:0;padding:0 18px;min-height:42px;background:#ffab6d;color:#182a42;border:2px solid white;border-radius:999px;font:700 14px system-ui;box-shadow:0 2px 9px #13263c55;touch-action:manipulation}
+#mapSection #atlas17:not([data-mode=fish]) #back25,#mapSection #atlas17 #back25[hidden]{display:none!important}
+#mapSection #atlas17 #back25:hover{background:#ffbf91}
+#mapSection #atlas17 #back25:focus-visible{outline:3px solid #203147}
+@media(max-width:420px){#mapSection #atlas17 #recipe17{font-size:12px;padding-left:6px}}
+</style></head>
 <body>
   <header class="topbar">
     <div class="brand"><img src="assets/embalse-atlas.svg" width="40" height="40" alt=""><div><h1>Embalse <span>Atlas</span></h1><p>Atlas gratuito de embalses</p></div></div>
@@ -228,7 +234,7 @@ main .nav17{overflow:visible;z-index:3}
       </div>
       <button type="button" id="exitFocusMap" hidden>Salir de mapa completo</button>
       <div id="fishBar" hidden>
-        <button id="fishEdit"></button><button id="fishStop" aria-label="Quitar zonas de pesca">×</button>
+        <button id="fishEdit"></button><button id="fishStop" aria-label="Ocultar hábitat">×</button>
       </div>
       <div id="windKey" hidden>
         <strong>Exposición al viento</strong>
@@ -253,11 +259,11 @@ main .nav17{overflow:visible;z-index:3}
     <div id="time17">
   <div id="pick17" >
    <select id="target17" aria-label="Especie"><option value="bass">Black bass</option><option value="pike">Lucio</option></select>
-   <select id="recipe17" aria-label="Estrategia"><option>Combinado</option><option>Fondo y relieve</option><option>Orillas y refugios</option><option>Sol y viento</option></select>
-  <button id="fold18" aria-label="Minimizar pesca" aria-expanded="true">⌄</button></div><button id="expand18" aria-label="Ampliar panel de pesca"></button>
+   <select id="recipe17" aria-label="Capa de hábitat"><option>Hábitat potencial</option><option>Fondo y relieve</option><option>Orillas y refugios</option><option>Sol y viento</option></select>
+  <button id="fold18" aria-label="Minimizar hábitat" aria-expanded="true">⌄</button></div><button id="expand18" aria-label="Ampliar hábitat"></button>
       <div class="row17"><select id="date17" aria-label="Día"><optgroup label="Previsión"><option>Hoy</option><option>Mañana</option><option>Pasado mañana</option></optgroup><optgroup label="Simular estación"><option>Invierno</option><option>Primavera</option><option>Verano</option><option>Otoño</option></optgroup></select><strong id="hour17"></strong><small id="water17"></small></div>
       <div id="chart17" aria-hidden="true"></div>
-      <input type="range" min="0" max="23" step="1" id="clock17" aria-label="Hora de pesca">
+      <input type="range" min="0" max="23" step="1" id="clock17" aria-label="Hora del análisis">
       <div class="row17"><small>00 h</small><button id="best17"></button><small>23 h</small></div>
       <div id="details17"></div><div id="tip20"></div><div id="hint28"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 10l5 13 2-6 6-2z" fill="#ffab6d"/></svg>Toca el agua para ver qué influye aquí</div>
     </div>
@@ -277,7 +283,7 @@ main .nav17{overflow:visible;z-index:3}
 
       <div class="row17"><button id="prev17" aria-label="Anterior">‹</button><strong id="label17"></strong><button id="next17" aria-label="Siguiente">›</button><button id="play17" aria-label="Reproducir fotos">▶</button></div>
       <input type="range" id="range17" min="0" step="1" aria-label="Nivel de la fotografía">
-      <div class="row17"><button id="series17" hidden>Ver histórico</button><button id="reset17">Nivel reciente</button><button id="use17">Simular pesca</button></div>
+      <div class="row17"><button id="series17" hidden>Ver histórico</button><button id="reset17">Nivel reciente</button><button id="use17">Analizar hábitat</button></div>
     </div>
     </div><div id="status17" role="status"></div>
   </div>
@@ -344,7 +350,7 @@ main .nav17{overflow:visible;z-index:3}
         </section>
         <section id="fishSection" hidden>
           <div class="fish-explorer">
-            <h3>¿Dónde pescar?</h3>
+            <h3>Hábitat</h3>
             <div id="fishSpecies" role="group" aria-label="Especie">
               <button value="bass">Bass</button><button value="lucio">Lucio</button>
               <button value="barbo">Barbo</button><button value="carpa">Carpa</button>
@@ -355,7 +361,7 @@ main .nav17{overflow:visible;z-index:3}
             <p class="muted">Toca una franja para ver el motivo. Las dos primeras se destacan en naranja y las demás en violeta.</p>
             <div id="fishList"></div>
             <details><summary>Cómo se eligen las zonas</summary>
-              <p>Combinamos la forma de la orilla, el nivel registrado, la época y el viento disponible. Las sugerencias son orientativas. Comprueba la presencia de la especie y los accesos antes de ir.</p>
+              <p>Combinamos la forma de la orilla, el nivel registrado, la época y el viento disponible. El modelo estima la afinidad del hábitat sin confirmar la presencia de la especie.</p>
             </details>
           </div>
           <h3>¿Qué comen los depredadores?</h3>
@@ -406,7 +412,7 @@ main .nav17{overflow:visible;z-index:3}
 </svg>
 <circle cx="36" cy="12" r="10" fill="#ffa66a"/><path d="m33 6 9 6-9 6Z" fill="#293346"/></svg><span>Fotos por nivel</span></button>
       <button data-panel="history" aria-controls="panel" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M6 16l4-6 4 3 6-8"/></svg><span>Histórico</span></button>
-      <button data-panel="fish" aria-controls="panel" aria-expanded="false"><span class="fish-tab-icon" aria-hidden="true">&#128031;</span><span>Pesca</span></button>
+      <button data-panel="fish" aria-controls="panel" aria-expanded="false"><span class="fish-tab-icon" aria-hidden="true">&#128031;</span><span>Hábitat</span></button>
       <button data-panel="method" aria-controls="panel" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7" r="1" fill="currentColor" stroke="none"/></svg><span>Cómo se hace</span></button>
     </nav>
     <section id="print"></section>
@@ -826,10 +832,10 @@ function tip20(m,species,simulated){
  const bass=species==='bass',cold=m.water<(bass?13:9),hot=m.water>(bass?24:19);
  const state=cold?'Agua fría':hot?'Agua cálida':'Agua templada';
  const change=simulated?'':m.change>.4?' en ascenso':m.change<-.4?' en descenso':'';
- return state+change+' · '+(bass?(cold?'Prueba bordes soleados cerca de fondo y recoge despacio.':hot?'Explora sombras y cambios de fondo.':'Prueba entradas a reculas y puntas.'):(cold?'Prueba cambios de profundidad con pausas.':hot?'Busca agua más fresca junto a desniveles.':'Explora bordes de vegetación.'));
+ return state+change+' · Afinidad estimada, sin detección de peces en tiempo real.';
 }
 
-const panelNames = {layers: 'Capas', photo: 'Fotos por nivel', history: 'Histórico de llenado', recent: 'Tiempo', level: 'Agua', fish: 'Pesca', method: 'Cómo se hace'};
+const panelNames = {layers: 'Capas', photo: 'Fotos por nivel', history: 'Histórico de llenado', recent: 'Tiempo', level: 'Agua', fish: 'Hábitat', method: 'Cómo se hace'};
 const panelButtons = [...document.querySelectorAll('.tabs button')];
 let currentPanel = null;
 let historyRequest;
@@ -1222,7 +1228,7 @@ function renderWind(hourly,now) {
     row.append(rose,info);
     const tip=document.createElement('p');
     tip.textContent=calm || variable ? 'El viento da pocas pistas para elegir orilla.' :
-      'Prueba a comparar una orilla expuesta hacia la que sopla el viento ('+toward+') con una recula resguardada. Busca actividad en superficie.';
+      'El viento sopla hacia '+toward+'. Las reculas resguardadas pueden recibir menos oleaje.';
     const more=document.createElement('details');
     more.innerHTML='<summary>Cómo leer la flecha</summary>Indica hacia dónde sopla el viento a 10 m. Usamos las horas completas anteriores y ponderamos el rumbo por la velocidad al cuadrado y la antigüedad. La velocidad mostrada es la media simple. La constancia mide cuánto coinciden los rumbos ponderados. La exposición combina el recorrido sobre el agua y la orientación de la orilla más cercana al llenado registrado. Se calcula en el rumbo medio y a 15° a ambos lados. El degradado representa una estimación relativa de la exposición. Si cambia mucho, ocultamos la flecha. El viento puede concentrar plancton en superficie, pero las corrientes y el relieve local influyen. Es una estimación del modelo en un punto del embalse. <a target="_blank" rel="noopener" href="https://doi.org/10.1002/lno.12158">Estudio sobre viento y plancton</a>';
     box.append(row,tip,more);
@@ -2376,14 +2382,14 @@ window.addEventListener('pagehide', stopLocation);
 })();
 </script>
   <script>(()=>{
-const box=$('atlas17'),map=atlasMap, paths=['M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17m6-14v17','M1 9l5 4Q14 5 21 15Q14 24 6 17L1 21z M15 14h.6 M16 5a4 4 0 1 1 8 0a4 4 0 1 1-8 0 M20 3.8v2.4M18.8 5h2.4','M2 9q3-3 6 0t6 0t7 0 M2 15q3-3 6 0t6 0t7 0 M2 20q3-3 6 0t6 0t7 0 M12 2v4','M12 11v6M12 7v1 M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0'];
+const box=$('atlas17'),map=atlasMap, paths=['M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17m6-14v17','M1 9l5 4Q14 5 21 15Q14 24 6 17L1 21z M15 14h.6 M14 6Q18 6 19 10 M14 2Q21 2 23 10','M2 9q3-3 6 0t6 0t7 0 M2 15q3-3 6 0t6 0t7 0 M2 20q3-3 6 0t6 0t7 0 M12 2v4','M12 11v6M12 7v1 M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0'];
 const nav=document.createElement('nav');nav.className='tabs nav17';nav.setAttribute('aria-label','Modos del mapa');
 document.querySelector('.tabs').classList.add('old17');document.querySelector('main').append(nav);
 const modes=['explore','fish','levels','info'];
-nav.innerHTML=['Explorar','Dónde pescar','Niveles','Info'].map((name,k)=>'<button data-tab="'+modes[k]+'"><svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg><span>'+name+'</span></button>').join('');
+nav.innerHTML=['Explorar','Hábitat','Niveles','Info'].map((name,k)=>'<button data-tab="'+modes[k]+'"><svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg><span>'+name+'</span></button>').join('');
 const options=['Profundidad relativa','Curvas estimadas','Cauce estimado','Obras y estructuras · zoom 13+','Flechas de viento','Vestigios · MTN histórico · zoom 13+'];
-$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Profundidad relativa · fondo estimado sin sondas · V29 · Obras orientativas © OpenStreetMap y PNOA</small>';
-$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Pesca y profundidad</h3><p>En Niveles, Simular conserva el fondo elegido. El azul representa el agua simulada. Al bajar el nivel se descubre el mapa histórico MTN50 del IGN, con alineación aproximada. La línea turquesa estima el cauce por la forma del vaso y las trazas del mapa antiguo. Puede no coincidir con su recorrido real. Desactiva «Mapa antiguo al vaciar» para ver el terreno en ocre. El triángulo indica el último llenado registrado. Por debajo de la foto mínima se extrapola el fondo. Por encima de la máxima se mantiene el perímetro conocido. El azul oscuro indica mayor profundidad relativa. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico cuando hay un trazado ajustado. No sirven para navegar.</p><p>«Dónde pescar» compara zonas según la especie y las condiciones. La gráfica orienta sobre horas por luz, temperatura superficial estimada y viento. No predice capturas. La verticalidad estima la pendiente en tramos de unos 32 y 78 m, contrastada con la separación de las orillas y el relieve emergido del IGN. Bajo la foto más baja hay más incertidumbre. «Puntas sumergidas» busca prolongaciones del terreno con agua más profunda a ambos lados. Es una hipótesis de relieve, no una medición. Los iconos sepia de borde discontinuo señalan construcciones del mapa histórico. Su conservación es desconocida y no influyen en la puntuación. En «Dónde pescar», toca el agua para ver los motivos y elige una barra para ver su efecto en el mapa.</p><button id="bio17">Alimento y especies</button>');
+$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Profundidad relativa · fondo estimado sin sondas · V30 · Obras orientativas © OpenStreetMap y PNOA</small>';
+$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Hábitat y profundidad</h3><p>En Niveles, Simular conserva el fondo elegido. El azul representa el agua simulada. Al bajar el nivel se descubre el mapa histórico MTN50 del IGN, con alineación aproximada. La línea turquesa estima el cauce por la forma del vaso y las trazas del mapa antiguo. Puede no coincidir con su recorrido real. Desactiva «Mapa antiguo al vaciar» para ver el terreno en ocre. El triángulo indica el último llenado registrado. Por debajo de la foto mínima se extrapola el fondo. Por encima de la máxima se mantiene el perímetro conocido. El azul oscuro indica mayor profundidad relativa. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico cuando hay un trazado ajustado. No sirven para navegar.</p><p>«Hábitat» compara zonas según la especie y las condiciones. «Hábitat potencial» reúne los factores en un índice de afinidad, no un porcentaje de probabilidad. La gráfica compara las horas según la luz, la temperatura superficial estimada y el viento. El modelo no confirma la presencia de peces. La verticalidad estima la pendiente en tramos de unos 32 y 78 m, contrastada con la separación de las orillas y el relieve emergido del IGN. Bajo la foto más baja hay más incertidumbre. «Puntas sumergidas» busca prolongaciones del terreno con agua más profunda a ambos lados. Es una hipótesis de relieve, no una medición. Los iconos sepia de borde discontinuo señalan construcciones del mapa histórico. Su conservación es desconocida y no influyen en la puntuación. En «Hábitat», toca el agua para ver los motivos y elige una barra para ver su efecto en el mapa.</p><button id="bio17">Alimento y especies</button>');
 $('bio17').onclick=()=>openPanel('fish');
 document.querySelector('.fish-explorer').hidden=true;
 $('contourOpacity').value=40;refreshContours();
@@ -2414,7 +2420,7 @@ function label(){
  const hour=+$('clock17').value;
  $('hour17').textContent=String(hour).padStart(2,'0')+':00';
  const selected=$('date17').selectedOptions[0].text;
- $('expand18').textContent=$('target17').selectedOptions[0].text+' · '+selected+' · '+$('hour17').textContent+'  ⌃';
+ $('expand18').textContent=$('target17').selectedOptions[0].text+' · '+($('recipe17').selectedIndex?$('recipe17').selectedOptions[0].text:selected)+' · '+$('hour17').textContent+'  ⌃';
  const j=met?.time.indexOf(clock[$('date17').selectedIndex]+'T'+$('hour17').textContent)??-1;
  arrows=season()?{deg:270,speed:10}:j>=0?{deg:met.wind_direction_10m[j],speed:met.wind_speed_10m[j]}:null;
  $('details17').textContent=(sim?'Simulación '+r.items[level+offset27()]?.label+(r.id==='fresneda-i'?' · ':' % · '):'')+(season()?'Simulación · nubes 30 % · viento hacia E 10 km/h':j<0?'Sin previsión · escenario orientativo':'Aire '+Math.round(met.temperature_2m[j])+' °C · viento '+Math.round(arrows.speed)+' km/h · lluvia '+(met.precipitation_probability[j]??'—')+' %');
@@ -2945,8 +2951,8 @@ function extras(){
 map.on('zoomend',extras);
 $('extra17').onchange=()=>{extras();paint17();arrowsDraw();$('key17').hidden=mode==='explore'&&!opt(0)};
 const picker25=$('recipe17'),back25=document.createElement('button');
-back25.id='back25';back25.textContent='↩ Volver al combinado';back25.hidden=true;
-picker25.parentNode.after(back25);
+back25.id='back25';back25.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>Volver a Hábitat';back25.hidden=true;
+$('dock17').append(back25);
 let strategy25=0;
 for(const [title,entries] of [
  ['Relieve y orillas',[[0,'Profundidad relativa'],[1,'Verticalidad'],[2,'Reculas'],[3,'Puntas'],[11,'Puntas sumergidas'],[4,'Playas'],[5,'Estrechamientos']]],
@@ -2962,15 +2968,15 @@ function lens25(){
  const detail=picker25.selectedIndex>=4,impact=picker25.value.startsWith('impact');
  const hints={'raw:11':'Posibles crestas bajo el agua · toca para consultar','raw:1':'Pendiente estimada · toca para consultar','raw:3':'Salientes de orilla y sumergidos · toca el agua'};
  $('hint28').lastChild.textContent=hints[picker25.value]||'Toca el agua para ver qué influye aquí';
- back25.hidden=!detail;
+ back25.hidden=picker25.selectedIndex===0;
  if(mode==='fish'){
   const [a,b]=$('key17').querySelectorAll('span');
-  a.textContent=impact?'Resta':detail?'Menor':'Menor interés';
-  b.textContent=impact?'Suma':detail?'Mayor':'Mayor interés';
+  a.textContent=impact?'Resta':detail?'Menor':'Menor afinidad';
+  b.textContent=impact?'Suma':detail?'Mayor':'Mayor afinidad';
  }
  return detail?picker25.value:'';
 }
-back25.onclick=()=>{picker25.selectedIndex=0;enqueue()};
+back25.onclick=()=>{picker25.selectedIndex=0;picker25.querySelector('[value^="impact:"]')?.remove();enqueue()};
 function enqueue(){
  const field=lens25();
  if(!worker||!ready||level<0||(mode==='levels'&&!probe))return;
@@ -2993,7 +2999,7 @@ function onResult({data:m}){
  $('water17').textContent=m.water==null?'Agua sin dato':'Agua ≈ '+m.water.toFixed(1)+'° '+(m.change>.2?'↗':m.change<-.2?'↘':'');
  $('chart17').innerHTML=m.times.map((v,k)=>'<i style="height:'+Math.max(3,v)+'%" title="'+k+' h"></i>').join('');
  const best=m.times.indexOf(Math.max(...m.times));
- $('best17').textContent='Hora sugerida · '+best+':00 ›';
+ $('best17').textContent='Máximo horario · '+best+':00 ›';
  $('best17').onclick=()=>{$('clock17').value=best;enqueue()};
  label();if(mode==='fish'){paint17();arrowsDraw()}
  if(probe)ask();
@@ -3066,7 +3072,7 @@ function change(next){
  mode=next;box.dataset.mode=next;
  for(const el of nav.children)el.setAttribute('aria-current',String(el.dataset.tab===next));
  const labels=$('key17').querySelectorAll('span');
- labels[0].textContent=next==='fish'?'Menor interés':'Somero';labels[1].textContent=next==='fish'?'Mayor interés':'Profundo';
+ labels[0].textContent=next==='fish'?'Menor afinidad':'Somero';labels[1].textContent=next==='fish'?'Mayor afinidad':'Profundo';
  $('key17').hidden=mode==='explore'&&!opt(0);
  if(next==='explore'){sim=false;activateLevel(real)}
  if(next==='fish'&&!sim&&level!==real-offset27())activateLevel(real);
@@ -3141,7 +3147,7 @@ function explain(m){
  if(!probe||m.id!==probe.id)return;
  if(!m.bars){probe.card.replaceChildren(probe.share);return}
  const {card,share}=probe,span=Math.max(1,...m.bars.map(b=>Math.abs(b[1])));
- card.innerHTML='<strong>'+$('target17').selectedOptions[0].text+' · '+m.score+'/100</strong><small>Profundidad relativa '+m.depth+'/100 · orilla ≈ '+m.dist+' m</small><p>Supera al '+m.rank+' % del agua · '+$('date17').selectedOptions[0].text+' '+$('hour17').textContent+'</p><div class="heading28">Ver en el mapa</div>'+m.bars.map(([s,v,k])=>'<button type="button" class="delta" data-factor="'+k+'">'+s+'<i><b style="'+(v<0?'right:50%;background:#c05b3a':'left:50%;background:#15857b')+';width:'+Math.abs(v)*50/span+'%"></b></i><span>'+(Math.abs(v)<.05?'0,0':(v>0?'+':'')+v.toFixed(1).replace('.',','))+'</span></button>').join('')+'<small>Aporte frente a la media · '+picker25.options[strategy25].text+'</small>';
+ card.innerHTML='<strong>'+$('target17').selectedOptions[0].text+' · Afinidad '+m.score+'/100</strong><small>Profundidad relativa '+m.depth+'/100 · orilla ≈ '+m.dist+' m</small><p>Supera al '+m.rank+' % del agua · '+$('date17').selectedOptions[0].text+' '+$('hour17').textContent+'</p><div class="heading28">Ver en el mapa</div>'+m.bars.map(([s,v,k])=>'<button type="button" class="delta" data-factor="'+k+'">'+s+'<i><b style="'+(v<0?'right:50%;background:#c05b3a':'left:50%;background:#15857b')+';width:'+Math.abs(v)*50/span+'%"></b></i><span>'+(Math.abs(v)<.05?'0,0':(v>0?'+':'')+v.toFixed(1).replace('.',','))+'</span></button>').join('')+'<small>Aporte frente a la media · '+picker25.options[strategy25].text+'</small>';
  if(['raw:1','raw:11','raw:3'].includes(picker25.value)){
   const msg=document.createElement('small');
   msg.textContent='Pendiente relativa '+m.grade+'/100 · Punta sumergida '+m.ridge+'/100'+(m.below?' · Fondo extrapolado':' · Entre orillas observadas');
