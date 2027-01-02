@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><script>if(["alcantara","cijara","fresneda-i","fresneda-ii","garcia-de-sola","la-cabezuela","la-serena","orellana","puerto-de-vallehermoso","torre-de-abraham","vega-del-jabalon"].includes(new URLSearchParams(location.search).get("embalse")))location.replace("clasico.html"+location.search+location.hash)</script>
+<head><script>if(["alcantara","cijara","fresneda-i","fresneda-ii","garcia-de-sola","la-serena","orellana","puerto-de-vallehermoso","torre-de-abraham","vega-del-jabalon"].includes(new URLSearchParams(location.search).get("embalse")))location.replace("clasico.html"+location.search+location.hash)</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#293346">
@@ -2191,7 +2191,7 @@ window.addEventListener('pagehide', stopLocation);
     if (dialog.open) dialog.close();
     closeExplore();
     openPanel(null, false);
-    const destination=DATA[entry.index].id; if(["alcantara","cijara","fresneda-i","fresneda-ii","garcia-de-sola","la-cabezuela","la-serena","orellana","puerto-de-vallehermoso","torre-de-abraham","vega-del-jabalon"].includes(destination)){location.assign(new URL("clasico.html?embalse="+encodeURIComponent(publicReservoirId(destination)),document.baseURI));return} choose(entry.index);
+    const destination=DATA[entry.index].id; if(["alcantara","cijara","fresneda-i","fresneda-ii","garcia-de-sola","la-serena","orellana","puerto-de-vallehermoso","torre-de-abraham","vega-del-jabalon"].includes(destination)){location.assign(new URL("clasico.html?embalse="+encodeURIComponent(publicReservoirId(destination)),document.baseURI));return} choose(entry.index);
     $('openCatalog').focus({preventScroll: true});
   }
 
