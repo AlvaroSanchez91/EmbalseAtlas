@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#293346">
   <meta name="description" content="Atlas gratuito de embalses. Explora sus orillas observadas por satélite y consulta el histórico de llenado.">
-  <title>V26 · Embalse Atlas · Atlas gratuito de embalses</title>
+  <title>V27 · Embalse Atlas · Atlas gratuito de embalses</title>
   <link rel="canonical" href="https://alvarosanchez91.github.io/EmbalseAtlas/">
   <link rel="icon" href="assets/embalse-atlas.svg">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
@@ -2370,8 +2370,8 @@ document.querySelector('.tabs').classList.add('old17');document.querySelector('m
 const modes=['explore','fish','levels','info'];
 nav.innerHTML=['Explorar','Dónde pescar','Niveles','Info'].map((name,k)=>'<button data-tab="'+modes[k]+'"><svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg><span>'+name+'</span></button>').join('');
 const options=['Profundidad relativa','Curvas estimadas','Cauce ajustado','Obras y estructuras · zoom 13+','Flechas de viento'];
-$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Fondo estimado sin sondas · V26 · Obras orientativas © OpenStreetMap y PNOA</small>';
-$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Pesca y profundidad</h3><p>En Niveles, Simular conserva el fondo elegido. El azul representa el agua simulada. Al bajar el nivel se descubre el mapa histórico MTN50 del IGN, con alineación aproximada. La línea turquesa es el antiguo cauce estimado. Desactiva «Mapa antiguo al vaciar» para ver el terreno en ocre. El triángulo indica el último llenado registrado. Por debajo de la foto mínima se extrapola el fondo. Por encima de la máxima se mantiene el perímetro conocido. El azul oscuro indica mayor profundidad relativa. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico. No sirven para navegar.</p><p>«Dónde pescar» compara zonas según la especie y las condiciones. La gráfica orienta sobre horas por luz, temperatura superficial estimada y viento. No predice capturas. Mantén pulsado el agua para ver los motivos.</p><button id="bio17">Alimento y especies</button>');
+$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Profundidad relativa · fondo estimado sin sondas · V27 · Obras orientativas © OpenStreetMap y PNOA</small>';
+$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Pesca y profundidad</h3><p>En Niveles, Simular conserva el fondo elegido. El azul representa el agua simulada. Al bajar el nivel se descubre el mapa histórico MTN50 del IGN, con alineación aproximada. La línea turquesa es el antiguo cauce estimado. Desactiva «Mapa antiguo al vaciar» para ver el terreno en ocre. El triángulo indica el último llenado registrado. Por debajo de la foto mínima se extrapola el fondo. Por encima de la máxima se mantiene el perímetro conocido. El azul oscuro indica mayor profundidad relativa. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico cuando hay un trazado ajustado. No sirven para navegar.</p><p>«Dónde pescar» compara zonas según la especie y las condiciones. La gráfica orienta sobre horas por luz, temperatura superficial estimada y viento. No predice capturas. Mantén pulsado el agua para ver los motivos.</p><button id="bio17">Alimento y especies</button>');
 $('bio17').onclick=()=>openPanel('fish');
 document.querySelector('.fish-explorer').hidden=true;
 $('contourOpacity').value=40;refreshContours();
@@ -2380,7 +2380,7 @@ const packs=new Map(),layers=L.layerGroup().addTo(map),wind=L.layerGroup().addTo
 const opt=k=>$('opt17'+k).checked;
 const pane=map.createPane('raster17');pane.style.pointerEvents='none';
 const err=()=>{$('status17').textContent='No se pudo preparar esta capa. Vuelve a abrir el embalse.'};
-const load=(id,file)=>{const s=document.createElement('script');s.src=new URL('assets/atlas18/'+id+'/'+file+'.js?v=25',document.baseURI);s.onload=()=>s.remove();s.onerror=err;document.head.append(s)};
+const load=(id,file)=>{const s=document.createElement('script');s.src=new URL('assets/atlas18/'+id+'/'+file+'.js?v=27',document.baseURI);s.onload=()=>s.remove();s.onerror=err;document.head.append(s)};
 const path=([x,y])=>contourLatLng([x/core.w,y/core.h],core.box);
 function dates(){
  const dt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit'}).format(new Date());
@@ -2431,13 +2431,13 @@ function raster(px,keep){
  return {url:canvas.toDataURL(),ctx:keep?ctx:null};
 }
 // Cotas relativas. Calibrar por intervalos de volumen anclados en las fotos.
-function basin21(d,photos){
+function elevations27(d){
  const terrain=Uint8Array.from(atob(d.terrain),c=>c.charCodeAt(0));
  const deep=Uint8Array.from(atob(d.bottom.values),c=>c.charCodeAt(0));
  const mean=deep.reduce((a,b)=>a+b,0)/255;
  const residual=mean?(d.real||d.v)[0]*1e6/(mean*d.px*d.px):0;
- const levels=photos.map(p=>p.percent);
- const ids=[],height=[],hist=new Map();
+
+ const ids=[],height=[];
  let n=0;
  for(let j=0;j<terrain.length;j++){
   const z=terrain[j]/6;
@@ -2457,7 +2457,7 @@ function basin21(d,photos){
   for(const k of ids){
    const h=src[k];let sum=4*h;
    for(const a of [k-1,k+1,k-d.w,k+d.w]){
-    const z=src[a];sum+=Number.isFinite(z)?z:h;
+    const z=src[a];sum+=Number.isFinite(z)&&!(a===k-1&&k%d.w===0||a===k+1&&a%d.w===0)?z:h;
    }
    dst[k]=sum/8;
   }
@@ -2471,7 +2471,16 @@ function basin21(d,photos){
   // Limitar las correcciones al lado correspondiente de la orilla.
   const adjust=v<h?Math.max(a+(h-a)*.15,v):Math.min(b-(b-h)*.15,v);
   const z=Math.min(b,Math.max(a+Math.min(.0001,(b-a)/2),.3*h+.7*adjust));
-  height[j]=z;hist.set(z,(hist.get(z)||0)+1);
+  height[j]=band===0?h:z;
+ }
+ return Float32Array.from(height);
+}
+function basin21(d,photos){
+ const levels=photos.map(p=>p.percent);
+ const terrain=Uint8Array.from(atob(d.terrain),c=>c.charCodeAt(0));
+ const ids=[],height=d.elevations,hist=new Map();
+ for(let k=0;k<terrain.length;k++)if(terrain[k]<=6*d.v.at(-1)){
+  const z=height[ids.length];ids.push(k);hist.set(z,(hist.get(z)||0)+1);
  }
  const knots=[...hist.keys()].sort((a,b)=>a-b);
  const bottom=knots[0],top=d.hi.at(-1);
@@ -2504,17 +2513,27 @@ function basin21(d,photos){
 }
 // Intersecciones de la superficie con la malla. La misma línea recorta agua y MTN.
 function contour25(w,h,ids,z,wet,level){
+ // Índices virtuales con un margen seco en los cuatro lados.
+ const stride=w+2,real=a=>(Math.floor(a/stride)-1)*w+(a%stride)-1;
+ function inside(a){
+  const x=a%stride,y=Math.floor(a/stride);
+  return x>0&&x<=w&&y>0&&y<=h;
+ }
+ const isWet=a=>inside(a)&&wet[real(a)]===1;
+
  const cells=new Set(), links=new Map(), pts=new Map();
  for(const k of ids)if(wet[k]){
-  if(!wet[k-1]||!wet[k+1]||!wet[k-w]||!wet[k+w]){
-   cells.add(k);cells.add(k-1);cells.add(k-w);cells.add(k-w-1);
+  if(k%w===0||k%w===w-1||!wet[k-1]||!wet[k+1]||!wet[k-w]||!wet[k+w]){
+   const m=(Math.floor(k/w)+1)*stride+k%w+1;
+   cells.add(m);cells.add(m-1);cells.add(m-stride);cells.add(m-stride-1);
   }
  }
  function edge(a,b){
-  const id=2*a+(b-a===w?1:0);
+  const id=2*a+(b-a===stride?1:0);
   if(!pts.has(id)){
-   const t=Number.isFinite(z[a]+z[b])?Math.max(.01,Math.min(.99,(level-z[a])/(z[b]-z[a]))):.5;
-   pts.set(id,[a%w+.5+(b-a===1?t:0),Math.floor(a/w)+.5+(b-a===w?t:0)]);
+   const u=inside(a)?z[real(a)]:NaN,v=inside(b)?z[real(b)]:NaN;
+   const t=Number.isFinite(u+v)&&u!==v?Math.max(.01,Math.min(.99,(level-u)/(v-u))):.5;
+   pts.set(id,[a%stride-.5+(b-a===1?t:0),Math.floor(a/stride)-.5+(b-a===stride?t:0)]);
   }
   return id;
  }
@@ -2524,13 +2543,13 @@ function contour25(w,h,ids,z,wet,level){
   links.get(a).push(b);links.get(b).push(a);
  }
  for(const a of cells){
-  const b=a+1,c=b+w,d=a+w,cut=[];
-  if(!!wet[a]!==!!wet[b])cut.push(edge(a,b));
-  if(!!wet[b]!==!!wet[c])cut.push(edge(b,c));
-  if(!!wet[d]!==!!wet[c])cut.push(edge(d,c));
-  if(!!wet[a]!==!!wet[d])cut.push(edge(a,d));
+  const b=a+1,c=b+stride,d=a+stride,cut=[];
+  if(isWet(a)!==isWet(b))cut.push(edge(a,b));
+  if(isWet(b)!==isWet(c))cut.push(edge(b,c));
+  if(isWet(d)!==isWet(c))cut.push(edge(d,c));
+  if(isWet(a)!==isWet(d))cut.push(edge(a,d));
   if(cut.length===4){
-   if(wet[a])cut.push(cut.shift());
+   if(isWet(a))cut.push(cut.shift());
    join(cut[2],cut[3]);
   }
   if(cut.length)join(cut[0],cut[1]);
@@ -2988,7 +3007,7 @@ window.pack17=async(id,k,compressed)=>{
   data=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
  }catch(e){err();return}
  if(id!==owner.id)return;
- if(k==='base'){core=data;if(!location.search.includes('zoom='))fit17();start();return}
+ if(k==='base'){core=data;core.elevations=elevations27(core);if(!location.search.includes('zoom='))fit17();start();return}
  packs.set(k,data);if(packs.size>2)packs.delete(packs.keys().next().value);
  if(level===k)worker.postMessage({type:'level',level:k,data});
 };
