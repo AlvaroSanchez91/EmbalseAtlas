@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#293346">
   <meta name="description" content="Atlas gratuito de embalses. Explora sus orillas observadas por satélite y consulta el histórico de llenado.">
-  <title>V28 · Embalse Atlas · Atlas gratuito de embalses</title>
+  <title>V29 · Embalse Atlas · Atlas gratuito de embalses</title>
   <link rel="canonical" href="https://alvarosanchez91.github.io/EmbalseAtlas/">
   <link rel="icon" href="assets/embalse-atlas.svg">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
@@ -143,7 +143,7 @@ main .nav17{overflow:visible;z-index:3}
 #p17{max-height:min(46dvh,410px);overflow:auto}
 #hint28{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:650;line-height:1.3;color:#763506;background:#fff0df;border-radius:8px;margin-top:5px;padding:5px}
 #hint28 svg{width:16px;height:16px;flex-shrink:0}
-</style><style>.historic28{background:#713e27;border-radius:50%;border:2px dashed #ffdf97;box-shadow:0 1px 5px #142336aa;box-sizing:border-box}.historic28 svg{display:block;width:100%;height:100%}</style></head>
+</style><style>#extra17 label[hidden]{display:none}.historic28{background:#713e27;border-radius:50%;border:2px dashed #ffdf97;box-shadow:0 1px 5px #142336aa;box-sizing:border-box}.historic28 svg{display:block;width:100%;height:100%}</style></head>
 <body>
   <header class="topbar">
     <div class="brand"><img src="assets/embalse-atlas.svg" width="40" height="40" alt=""><div><h1>Embalse <span>Atlas</span></h1><p>Atlas gratuito de embalses</p></div></div>
@@ -2382,8 +2382,8 @@ document.querySelector('.tabs').classList.add('old17');document.querySelector('m
 const modes=['explore','fish','levels','info'];
 nav.innerHTML=['Explorar','Dónde pescar','Niveles','Info'].map((name,k)=>'<button data-tab="'+modes[k]+'"><svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg><span>'+name+'</span></button>').join('');
 const options=['Profundidad relativa','Curvas estimadas','Cauce estimado','Obras y estructuras · zoom 13+','Flechas de viento','Vestigios · MTN histórico · zoom 13+'];
-$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Profundidad relativa · fondo estimado sin sondas · V28 · Obras orientativas © OpenStreetMap y PNOA</small>';
-$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Pesca y profundidad</h3><p>En Niveles, Simular conserva el fondo elegido. El azul representa el agua simulada. Al bajar el nivel se descubre el mapa histórico MTN50 del IGN, con alineación aproximada. La línea turquesa estima el cauce por la forma del vaso y las trazas del mapa antiguo. Puede no coincidir con su recorrido real. Desactiva «Mapa antiguo al vaciar» para ver el terreno en ocre. El triángulo indica el último llenado registrado. Por debajo de la foto mínima se extrapola el fondo. Por encima de la máxima se mantiene el perímetro conocido. El azul oscuro indica mayor profundidad relativa. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico cuando hay un trazado ajustado. No sirven para navegar.</p><p>«Dónde pescar» compara zonas según la especie y las condiciones. La gráfica orienta sobre horas por luz, temperatura superficial estimada y viento. No predice capturas. Los iconos sepia de borde discontinuo señalan construcciones del mapa histórico. Su conservación es desconocida y no influyen en la puntuación. En «Dónde pescar», toca el agua para ver los motivos y elige una barra para ver su efecto en el mapa.</p><button id="bio17">Alimento y especies</button>');
+$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Profundidad relativa · fondo estimado sin sondas · V29 · Obras orientativas © OpenStreetMap y PNOA</small>';
+$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Pesca y profundidad</h3><p>En Niveles, Simular conserva el fondo elegido. El azul representa el agua simulada. Al bajar el nivel se descubre el mapa histórico MTN50 del IGN, con alineación aproximada. La línea turquesa estima el cauce por la forma del vaso y las trazas del mapa antiguo. Puede no coincidir con su recorrido real. Desactiva «Mapa antiguo al vaciar» para ver el terreno en ocre. El triángulo indica el último llenado registrado. Por debajo de la foto mínima se extrapola el fondo. Por encima de la máxima se mantiene el perímetro conocido. El azul oscuro indica mayor profundidad relativa. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico cuando hay un trazado ajustado. No sirven para navegar.</p><p>«Dónde pescar» compara zonas según la especie y las condiciones. La gráfica orienta sobre horas por luz, temperatura superficial estimada y viento. No predice capturas. La verticalidad estima la pendiente en tramos de unos 32 y 78 m, contrastada con la separación de las orillas y el relieve emergido del IGN. Bajo la foto más baja hay más incertidumbre. «Puntas sumergidas» busca prolongaciones del terreno con agua más profunda a ambos lados. Es una hipótesis de relieve, no una medición. Los iconos sepia de borde discontinuo señalan construcciones del mapa histórico. Su conservación es desconocida y no influyen en la puntuación. En «Dónde pescar», toca el agua para ver los motivos y elige una barra para ver su efecto en el mapa.</p><button id="bio17">Alimento y especies</button>');
 $('bio17').onclick=()=>openPanel('fish');
 document.querySelector('.fish-explorer').hidden=true;
 $('contourOpacity').value=40;refreshContours();
@@ -2392,7 +2392,7 @@ const packs=new Map(),layers=L.layerGroup().addTo(map),wind=L.layerGroup().addTo
 const opt=k=>$('opt17'+k).checked;
 const pane=map.createPane('raster17');pane.style.pointerEvents='none';
 const err=()=>{$('status17').textContent='No se pudo preparar esta capa. Vuelve a abrir el embalse.'};
-const load=(id,file)=>{const s=document.createElement('script');s.src=new URL('assets/atlas18/'+id+'/'+file+'.js?v=27',document.baseURI);s.onload=()=>s.remove();s.onerror=err;document.head.append(s)};
+const load=(id,file)=>{const s=document.createElement('script');s.src=new URL('assets/atlas18/'+id+'/'+file+'.js?v=29',document.baseURI);s.onload=()=>s.remove();s.onerror=err;document.head.append(s)};
 const path=([x,y])=>contourLatLng([x/core.w,y/core.h],core.box);
 function dates(){
  const dt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit'}).format(new Date());
@@ -2949,7 +2949,7 @@ back25.id='back25';back25.textContent='↩ Volver al combinado';back25.hidden=tr
 picker25.parentNode.after(back25);
 let strategy25=0;
 for(const [title,entries] of [
- ['Relieve y orillas',[[0,'Profundidad relativa'],[1,'Verticalidad'],[2,'Reculas'],[3,'Puntas'],[4,'Playas'],[5,'Estrechamientos']]],
+ ['Relieve y orillas',[[0,'Profundidad relativa'],[1,'Verticalidad'],[2,'Reculas'],[3,'Puntas'],[11,'Puntas sumergidas'],[4,'Playas'],[5,'Estrechamientos']]],
  ['Cobertura',[[6,'Vegetación potencial'],[9,'Estructuras'],[10,'Islas sumergidas']]],
  ['Condiciones',[[7,'Efecto del sol'],[8,'Efecto del viento']]]
 ]){
@@ -2960,6 +2960,8 @@ for(const [title,entries] of [
 function lens25(){
  if(picker25.selectedIndex<4)strategy25=picker25.selectedIndex;
  const detail=picker25.selectedIndex>=4,impact=picker25.value.startsWith('impact');
+ const hints={'raw:11':'Posibles crestas bajo el agua · toca para consultar','raw:1':'Pendiente estimada · toca para consultar','raw:3':'Salientes de orilla y sumergidos · toca el agua'};
+ $('hint28').lastChild.textContent=hints[picker25.value]||'Toca el agua para ver qué influye aquí';
  back25.hidden=!detail;
  if(mode==='fish'){
   const [a,b]=$('key17').querySelectorAll('span');
@@ -3139,7 +3141,12 @@ function explain(m){
  if(!probe||m.id!==probe.id)return;
  if(!m.bars){probe.card.replaceChildren(probe.share);return}
  const {card,share}=probe,span=Math.max(1,...m.bars.map(b=>Math.abs(b[1])));
- card.innerHTML='<strong>'+$('target17').selectedOptions[0].text+' · '+m.score+'/100</strong><small>Profundidad relativa '+m.depth+'/100 · orilla ≈ '+m.dist+' m</small><p>Supera al '+m.rank+' % del agua · '+$('date17').selectedOptions[0].text+' '+$('hour17').textContent+'</p><div class="heading28">Ver en el mapa</div>'+m.bars.map(([s,v,k])=>'<button type="button" class="delta" data-factor="'+k+'">'+s+'<i><b style="'+(v<0?'right:50%;background:#c05b3a':'left:50%;background:#15857b')+';width:'+Math.abs(v)*50/span+'%"></b></i><span>'+(v>0?'+':'')+v.toFixed(1)+'</span></button>').join('')+'<small>Aporte frente a la media · '+picker25.options[strategy25].text+'</small>';
+ card.innerHTML='<strong>'+$('target17').selectedOptions[0].text+' · '+m.score+'/100</strong><small>Profundidad relativa '+m.depth+'/100 · orilla ≈ '+m.dist+' m</small><p>Supera al '+m.rank+' % del agua · '+$('date17').selectedOptions[0].text+' '+$('hour17').textContent+'</p><div class="heading28">Ver en el mapa</div>'+m.bars.map(([s,v,k])=>'<button type="button" class="delta" data-factor="'+k+'">'+s+'<i><b style="'+(v<0?'right:50%;background:#c05b3a':'left:50%;background:#15857b')+';width:'+Math.abs(v)*50/span+'%"></b></i><span>'+(Math.abs(v)<.05?'0,0':(v>0?'+':'')+v.toFixed(1).replace('.',','))+'</span></button>').join('')+'<small>Aporte frente a la media · '+picker25.options[strategy25].text+'</small>';
+ if(['raw:1','raw:11','raw:3'].includes(picker25.value)){
+  const msg=document.createElement('small');
+  msg.textContent='Pendiente relativa '+m.grade+'/100 · Punta sumergida '+m.ridge+'/100'+(m.below?' · Fondo extrapolado':' · Entre orillas observadas');
+  card.querySelector('small').after(msg);
+ }
  if(mode==='levels'||sim)card.insertAdjacentHTML('beforeend','<small>Simulación al '+r.items[level+offset27()].label+(r.id==='fresneda-i'?'</small>':' %</small>'));
  for(const btn of card.querySelectorAll('[data-factor]'))btn.onclick=()=>{
   const k=+btn.dataset.factor,name=m.bars.find(v=>v[2]===k)[0];
