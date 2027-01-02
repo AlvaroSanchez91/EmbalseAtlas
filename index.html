@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#293346">
   <meta name="description" content="Atlas gratuito de embalses. Explora sus orillas observadas por satélite y consulta el histórico de llenado.">
-  <title>V30 · Embalse Atlas · Atlas gratuito de embalses</title>
+  <title>V31 · Embalse Atlas · Atlas gratuito de embalses</title>
   <link rel="canonical" href="https://alvarosanchez91.github.io/EmbalseAtlas/">
   <link rel="icon" href="assets/embalse-atlas.svg">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
@@ -149,7 +149,7 @@ main .nav17{overflow:visible;z-index:3}
 #mapSection #atlas17 #back25:hover{background:#ffbf91}
 #mapSection #atlas17 #back25:focus-visible{outline:3px solid #203147}
 @media(max-width:420px){#mapSection #atlas17 #recipe17{font-size:12px;padding-left:6px}}
-</style></head>
+</style><style>#p17 .metric31{display:block;color:#11596c;background:#e4f4f4;border-radius:8px;padding:6px 9px;margin:5px 0;font-size:15px}</style></head>
 <body>
   <header class="topbar">
     <div class="brand"><img src="assets/embalse-atlas.svg" width="40" height="40" alt=""><div><h1>Embalse <span>Atlas</span></h1><p>Atlas gratuito de embalses</p></div></div>
@@ -2388,8 +2388,8 @@ document.querySelector('.tabs').classList.add('old17');document.querySelector('m
 const modes=['explore','fish','levels','info'];
 nav.innerHTML=['Explorar','Hábitat','Niveles','Info'].map((name,k)=>'<button data-tab="'+modes[k]+'"><svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg><span>'+name+'</span></button>').join('');
 const options=['Profundidad relativa','Curvas estimadas','Cauce estimado','Obras y estructuras · zoom 13+','Flechas de viento','Vestigios · MTN histórico · zoom 13+'];
-$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Profundidad relativa · fondo estimado sin sondas · V30 · Obras orientativas © OpenStreetMap y PNOA</small>';
-$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Hábitat y profundidad</h3><p>En Niveles, Simular conserva el fondo elegido. El azul representa el agua simulada. Al bajar el nivel se descubre el mapa histórico MTN50 del IGN, con alineación aproximada. La línea turquesa estima el cauce por la forma del vaso y las trazas del mapa antiguo. Puede no coincidir con su recorrido real. Desactiva «Mapa antiguo al vaciar» para ver el terreno en ocre. El triángulo indica el último llenado registrado. Por debajo de la foto mínima se extrapola el fondo. Por encima de la máxima se mantiene el perímetro conocido. El azul oscuro indica mayor profundidad relativa. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico cuando hay un trazado ajustado. No sirven para navegar.</p><p>«Hábitat» compara zonas según la especie y las condiciones. «Hábitat potencial» reúne los factores en un índice de afinidad, no un porcentaje de probabilidad. La gráfica compara las horas según la luz, la temperatura superficial estimada y el viento. El modelo no confirma la presencia de peces. La verticalidad estima la pendiente en tramos de unos 32 y 78 m, contrastada con la separación de las orillas y el relieve emergido del IGN. Bajo la foto más baja hay más incertidumbre. «Puntas sumergidas» busca prolongaciones del terreno con agua más profunda a ambos lados. Es una hipótesis de relieve, no una medición. Los iconos sepia de borde discontinuo señalan construcciones del mapa histórico. Su conservación es desconocida y no influyen en la puntuación. En «Hábitat», toca el agua para ver los motivos y elige una barra para ver su efecto en el mapa.</p><button id="bio17">Alimento y especies</button>');
+$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Profundidad relativa · fondo estimado sin sondas · V31 · Obras orientativas © OpenStreetMap y PNOA</small>';
+$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Hábitat y profundidad</h3><p>En Niveles, Simular conserva el fondo elegido. El azul representa el agua simulada. Al bajar el nivel se descubre el mapa histórico MTN50 del IGN, con alineación aproximada. La línea turquesa estima el cauce por la forma del vaso y las trazas del mapa antiguo. Puede no coincidir con su recorrido real. Desactiva «Mapa antiguo al vaciar» para ver el terreno en ocre. El triángulo indica el último llenado registrado. Por debajo de la foto mínima se extrapola el fondo. Por encima de la máxima se mantiene el perímetro conocido. El azul oscuro indica mayor profundidad relativa. Toca el agua para estimar la distancia al fondo al nivel de referencia. Se ajustan los desniveles por variación de volumen y superficie. Bajo la orilla más baja se reparte el volumen restante según un relieve hipotético. La malla indica resolución horizontal, no precisión vertical. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico cuando hay un trazado ajustado. No sirven para navegar.</p><p>«Hábitat» compara zonas según la especie y las condiciones. «Hábitat potencial» reúne los factores en un índice de afinidad, no un porcentaje de probabilidad. La gráfica compara las horas según la luz, la temperatura superficial estimada y el viento. El modelo no confirma la presencia de peces. La verticalidad estima la pendiente en tramos de unos 32 y 78 m, contrastada con la separación de las orillas y el relieve emergido del IGN. Bajo la foto más baja hay más incertidumbre. «Puntas sumergidas» busca prolongaciones del terreno con agua más profunda a ambos lados. Es una hipótesis de relieve, no una medición. Los iconos sepia de borde discontinuo señalan construcciones del mapa histórico. Su conservación es desconocida y no influyen en la puntuación. En «Hábitat», toca el agua para ver los motivos y elige una barra para ver su efecto en el mapa.</p><button id="bio17">Alimento y especies</button>');
 $('bio17').onclick=()=>openPanel('fish');
 document.querySelector('.fish-explorer').hidden=true;
 $('contourOpacity').value=40;refreshContours();
@@ -2490,6 +2490,28 @@ function elevations27(d){
   const adjust=v<h?Math.max(a+(h-a)*.15,v):Math.min(b-(b-h)*.15,v);
   const z=Math.min(b,Math.max(a+Math.min(.0001,(b-a)/2),.3*h+.7*adjust));
   height[j]=band===0?h:z;
+ }
+ // Ajuste por volumen. Cada tramo conserva las orillas y su volumen en hm³.
+ if(!d.relative){
+  const volumes=d.real||d.v,original=d.hi,counts=original.map(()=>0),sum=counts.slice();
+  const bands=new Uint8Array(ids.length);
+  for(let j=0;j<ids.length;j++){
+   let k=0;while(terrain[ids[j]]>6*d.v[k])k++;
+   bands[j]=k;counts[k]++;sum[k]+=original[k]-height[j];
+  }
+  const fitted=[0],factor=[1],cellArea=d.px*d.px;
+  let wet=counts[0];
+  for(let k=1;k<original.length;k++){
+   const span=original[k]-original[k-1],dv=volumes[k]-volumes[k-1];
+   const scale=dv*1e6/(cellArea*(wet*span+sum[k]));
+   factor.push(scale);fitted.push(fitted[k-1]+span*scale);wet+=counts[k];
+  }
+  if(factor.every(v=>v>.55&&v<1.6)&&sum[0]>0){
+   for(let j=0;j<ids.length;j++){
+    const k=bands[j];if(k)height[j]=fitted[k]-(original[k]-height[j])*factor[k];
+   }
+   d.hi=fitted;d.metric31=true;
+  }
  }
  return Float32Array.from(height);
 }
@@ -2841,7 +2863,7 @@ function pause21(){
  cancelAnimationFrame(anim21);anim21=0;
  $('play21').textContent='▶';$('play21').setAttribute('aria-label','Reproducir llenado');
 }
-function select21(p){
+function select21(p){ if(pointMarker){pointMarker.remove();pointMarker=null;}
  pause21();touched21=true;meter.value=p;move21();
 }
 function tab21(simulate){
@@ -2926,7 +2948,7 @@ window.paint17=()=>{
  if(gl)vector.setModelRaster({url:src.url,coordinates:[[w,n],[e,n],[e,s],[w,s]]});
  else image=L.imageOverlay(src.url,boundsOf(core.box),{pane:'raster17',interactive:false}).addTo(map);
 };
-const historic28={"cijara": [[0.4065755, 0.7708333, "Corral"], [0.3782552, 0.7584635, "Edificación"]], "el-vicario": [[0.156684, 0.6077441, "Edificación"], [0.6137153, 0.8080808, "Construcción junto al cauce"], [0.890625, 0.7138047, "Ruinas"]], "fresneda-ii": [[0.5478516, 0.6445707, "Molino"], [0.5224609, 0.3194444, "Molino"], [0.5397135, 0.5183081, "Paso del río"]], "la-cabezuela": [[0.1188151, 0.7342172, "Edificación"], [0.1246745, 0.6123737, "Casas"], [0.1041667, 0.7506313, "Edificación"]], "mequinenza-v2": [[0.3596354, 0.9342448, "Torre"], [0.3591146, 0.906901, "Edificación"]], "montoro": [[0.6601562, 0.4810606, "Edificación"], [0.6826172, 0.5271465, "Edificación"], [0.5634766, 0.657197, "Molino del Sordo"], [0.7636719, 0.6496212, "Molino"]], "orellana": [[0.3863503, 0.7651367, "Molino"], [0.5533099, 0.5732422, "Molino"]], "penarroya": [[0.3147786, 0.2945638, "Casa"], [0.4915365, 0.6346397, "Molino"], [0.3746745, 0.3015171, "Casa"]], "puerto-de-vallehermoso": [[0.4169922, 0.4204545, "Molino"], [0.4563802, 0.4652778, "Construcción en el cauce"], [0.444987, 0.5189394, "Paso del río"]], "torre-de-abraham": [[0.4475911, 0.6188369, "Casa"], [0.4345703, 0.8040455, "Casa"], [0.2926432, 0.3305942, "Paso del río"]], "vega-del-jabalon": [[0.2965495, 0.4406566, "Molino"], [0.4208984, 0.6256313, "Puente"], [0.2626953, 0.5871212, "Molino"], [0.4886068, 0.6369949, "Molino"]]};
+const historic28={"cijara": [[0.4065755, 0.7708333, "Corral"], [0.3782552, 0.7584635, "Edificación"], [0.4547526, 0.7841797, "Posible edificación"], [0.3170573, 0.6318359, "Posible edificación"], [0.4130859, 0.7597656, "Corral"], [0.1139323, 0.4820964, "Posible edificación"], [0.4270833, 0.7858073, "Posible edificación"], [0.1656901, 0.4856771, "Posible edificación"], [0.5179036, 0.8271484, "Posible edificación"], [0.1005859, 0.5286458, "Posible edificación"], [0.2571615, 0.5266927, "Posible edificación"], [0.5120443, 0.8183594, "Paso del río"], [0.1484375, 0.5097656, "Posible edificación"], [0.3014323, 0.6253255, "Posible edificación"], [0.2239583, 0.5849609, "Posible edificación"]], "el-vicario": [[0.156684, 0.6077441, "Edificación"], [0.6137153, 0.8080808, "Construcción junto al cauce"], [0.890625, 0.7138047, "Ruinas"], [0.5546875, 0.709596, "Edificación"]], "fresneda-ii": [[0.5478516, 0.6445707, "Molino"], [0.5224609, 0.3194444, "Molino"], [0.5397135, 0.5183081, "Paso del río"]], "la-cabezuela": [[0.1188151, 0.7342172, "Edificación"], [0.1246745, 0.6123737, "Casas"], [0.1041667, 0.7506313, "Edificación"]], "mequinenza-v2": [[0.3596354, 0.9342448, "Torre"], [0.3591146, 0.906901, "Edificación"], [0.4619792, 0.8684896, "Posible edificación"], [0.3682292, 0.8554688, "Posible edificación"], [0.4736979, 0.9049479, "Paso del río"], [0.5770833, 0.6210938, "Posible edificación"], [0.5283854, 0.9361979, "Posible edificación"], [0.5333333, 0.9010417, "Posible edificación"], [0.4424479, 0.8723958, "Posible edificación"], [0.5442708, 0.7298177, "Posible edificación"], [0.5960937, 0.7669271, "Posible edificación"], [0.5888021, 0.719401, "Posible edificación"], [0.6479167, 0.7356771, "Posible edificación"]], "montoro": [[0.6601562, 0.4810606, "Edificación"], [0.6826172, 0.5271465, "Edificación"], [0.5634766, 0.657197, "Molino del Sordo"], [0.7636719, 0.6496212, "Molino"]], "orellana": [[0.3863503, 0.7651367, "Molino"], [0.5533099, 0.5732422, "Molino"], [0.2850029, 0.7456055, "Posible edificación"], [0.427065, 0.6591797, "Molino"], [0.5506737, 0.4863281, "Posible edificación"], [0.6227299, 0.4384766, "Molino"], [0.327768, 0.7700195, "Posible edificación"], [0.1634446, 0.8237305, "Posible edificación"]], "penarroya": [[0.3147786, 0.2945638, "Casa"], [0.4915365, 0.6346397, "Molino"], [0.3746745, 0.3015171, "Casa"]], "puerto-de-vallehermoso": [[0.4169922, 0.4204545, "Molino"], [0.4563802, 0.4652778, "Construcción en el cauce"], [0.444987, 0.5189394, "Paso del río"]], "torre-de-abraham": [[0.4475911, 0.6188369, "Casa"], [0.4345703, 0.8040455, "Casa"], [0.2926432, 0.3305942, "Paso del río"]], "vega-del-jabalon": [[0.2965495, 0.4406566, "Molino"], [0.4208984, 0.6256313, "Puente"], [0.2626953, 0.5871212, "Molino"], [0.4886068, 0.6369949, "Molino"]], "garcia-de-sola": [[0.4427083, 0.6178385, "Posible edificación"], [0.4700521, 0.4469401, "Posible edificación"], [0.4365234, 0.6106771, "Posible edificación"], [0.6735026, 0.4065755, "Posible edificación"]]};
 function extras(){
  layers.clearLayers();if(!core)return;
  const draw=(pts,color,weight,dashArray)=>L.polyline(pts.map(line=>line.map(path)),{pane:"bottom18",interactive:false,color,weight,dashArray,opacity:.83}).addTo(layers);
@@ -3052,11 +3074,11 @@ window.motor17=(id,code)=>{
  worker=new Worker(url);URL.revokeObjectURL(url);worker.onmessage=onResult;worker.onerror=err;start();
 };
 function stop(){clearInterval(play);play=null;$('play17').textContent='▶'}
-function photo(k){
+function photo(k){ if(pointMarker){pointMarker.remove();pointMarker=null;}
  probe=null;map.closePopup();const n=r.items.length;show((k+n)%n);$('range17').value=i;
  $('use17').disabled=i<offset27();$('label17').textContent=(r.id==='fresneda-i'?'':r.items[i].label+' % · ')+r.items[i].date.split('-').reverse().join('/');
 }
-function change(next){
+function change(next){ if(pointMarker){pointMarker.remove();pointMarker=null;}
  openPanel(null,false);stop();map.closePopup();probe=null;
  if(next==='info'){pause21();openPanel('method');return}
  if(next==='fish')fold(false);
@@ -3106,18 +3128,41 @@ document.querySelectorAll('[data-base]').forEach(el=>el.addEventListener('click'
 document.addEventListener('stopfishzones',()=>change('explore'));
 let tap28;
 map.on('click',event=>{
- if(mode!=='fish'||measuring()||!core||!depth||event.originalEvent?.detail>1||event.originalEvent?.target?.closest?.('.leaflet-marker-icon,.leaflet-popup'))return;
+ if(!['fish','explore','levels'].includes(mode)||measuring()||!core||(!depth&&!active21())||event.originalEvent?.detail>1||event.originalEvent?.target?.closest?.('.leaflet-marker-icon,.leaflet-popup'))return;
  const [x,y]=cell(event.latlng);
- if(x<0||y<0||x>=core.w||y>=core.h||!depth.ctx.getImageData(x,y,1,1).data[3])return;
+ if(x<0||y<0||x>=core.w||y>=core.h)return;
+ if(active21()){
+  if(!basin||+meter.value<=0)return;
+  const j=basin.ids.indexOf(y*core.w+x);
+  if(j<0||basin.height[j]>basin.surface(+meter.value)+1e-5)return;
+ }else if(!depth.ctx.getImageData(x,y,1,1).data[3])return;
+ const initial=mode;
  clearTimeout(tap28);
  tap28=setTimeout(()=>{
-  if(mode==='fish'&&!measuring()){
-   if(map.getSize().x<851)fold(true);
+  if(mode===initial&&!measuring()){
+   if(mode==='fish'&&map.getSize().x<851)fold(true);
    selectMapPoint(event.latlng);
   }
  },240);
 });
 map.on('dblclick zoomstart dragstart contextmenu',()=>clearTimeout(tap28));
+function read31(x,y){
+ if(!core||x<0||y<0||x>=core.w||y>=core.h)return '';
+ if(!core.metric31)return 'Sin escala fiable en metros';
+ if(!core.cells31){
+  const data=atob(core.terrain),z=new Float32Array(data.length).fill(NaN);
+  let j=0;
+  for(let k=0;k<data.length;k++)if(data.charCodeAt(k)<=6*core.v.at(-1))z[k]=core.elevations[j++];
+  core.cells31=z;
+ }
+ const floor=core.cells31[y*core.w+x],simulated=active21();
+ const top=simulated?basin?.surface(+meter.value):core.hi[level];
+ if(!Number.isFinite(floor)||!Number.isFinite(top)||top<floor-1e-5)return '';
+ const m=top-floor,estimate=m<1?'menos de 1 m':'≈ '+Math.round(m)+' m';
+ const ref=simulated?'Nivel simulado':('Foto '+core.dates[level].split('-').reverse().join('/'));
+ const method=floor<0?'Fondo extrapolado · mayor incertidumbre':'Entre orillas históricas';
+ return '<strong class="metric31">Profundidad '+estimate+'</strong><small>'+ref+' · '+method+' · Malla de '+Math.round(core.px)+' m</small>';
+}
 function ask(){
  if(probe&&ready&&last&&!waiting)worker.postMessage({type:'point',id:probe.id,level,x:probe.x,y:probe.y});
 }
@@ -3134,10 +3179,11 @@ window.probe17=(ll,content)=>{
   const wet=inside&&p>0&&basin.height[j]<=basin.surface(p)+1e-5;
   const msg=document.createElement('strong');
   msg.textContent='Simulación · '+fmt21(p)+' · '+(!inside?'Fuera del vaso conocido':wet?'Agua estimada':'En seco');
-  card.prepend(msg);return;
+  card.prepend(msg);if(wet)msg.insertAdjacentHTML('afterend',read31(x,y));return;
  }
  if(mode==='levels'){stop();if(i<offset27())return;activateLevel(i);}
  const [x,y]=cell(ll);probe={x,y,card,id:++pointId,share};
+ if(mode!=='fish'){card.insertAdjacentHTML('afterbegin',read31(x,y));probe=null;return}
  if(!last||waiting){
   const progress=document.createElement('small');progress.textContent='Consultando el punto…';card.append(progress);
   if(!waiting)enqueue();
@@ -3147,7 +3193,7 @@ function explain(m){
  if(!probe||m.id!==probe.id)return;
  if(!m.bars){probe.card.replaceChildren(probe.share);return}
  const {card,share}=probe,span=Math.max(1,...m.bars.map(b=>Math.abs(b[1])));
- card.innerHTML='<strong>'+$('target17').selectedOptions[0].text+' · Afinidad '+m.score+'/100</strong><small>Profundidad relativa '+m.depth+'/100 · orilla ≈ '+m.dist+' m</small><p>Supera al '+m.rank+' % del agua · '+$('date17').selectedOptions[0].text+' '+$('hour17').textContent+'</p><div class="heading28">Ver en el mapa</div>'+m.bars.map(([s,v,k])=>'<button type="button" class="delta" data-factor="'+k+'">'+s+'<i><b style="'+(v<0?'right:50%;background:#c05b3a':'left:50%;background:#15857b')+';width:'+Math.abs(v)*50/span+'%"></b></i><span>'+(Math.abs(v)<.05?'0,0':(v>0?'+':'')+v.toFixed(1).replace('.',','))+'</span></button>').join('')+'<small>Aporte frente a la media · '+picker25.options[strategy25].text+'</small>';
+ card.innerHTML='<strong>'+$('target17').selectedOptions[0].text+' · Afinidad '+m.score+'/100</strong>'+read31(probe.x,probe.y)+'<small>Orilla ≈ '+m.dist+' m</small><p>Supera al '+m.rank+' % del agua · '+$('date17').selectedOptions[0].text+' '+$('hour17').textContent+'</p><div class="heading28">Ver en el mapa</div>'+m.bars.map(([s,v,k])=>'<button type="button" class="delta" data-factor="'+k+'">'+s+'<i><b style="'+(v<0?'right:50%;background:#c05b3a':'left:50%;background:#15857b')+';width:'+Math.abs(v)*50/span+'%"></b></i><span>'+(Math.abs(v)<.05?'0,0':(v>0?'+':'')+v.toFixed(1).replace('.',','))+'</span></button>').join('')+'<small>Aporte frente a la media · '+picker25.options[strategy25].text+'</small>';
  if(['raw:1','raw:11','raw:3'].includes(picker25.value)){
   const msg=document.createElement('small');
   msg.textContent='Pendiente relativa '+m.grade+'/100 · Punta sumergida '+m.ridge+'/100'+(m.below?' · Fondo extrapolado':' · Entre orillas observadas');
@@ -3188,7 +3234,8 @@ reset17();
 })();
 
 
-</script><script data-goatcounter="https://embalse-atlas.goatcounter.com/count"
+</script>
+<script data-goatcounter="https://embalse-atlas.goatcounter.com/count"
           async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
