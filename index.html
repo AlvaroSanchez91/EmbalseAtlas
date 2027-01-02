@@ -1,11 +1,11 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
 <head><script>if(["alcantara","cijara","fresneda-i","fresneda-ii","garcia-de-sola","la-cabezuela","la-serena","orellana","penarroya","puerto-de-vallehermoso","torre-de-abraham","vega-del-jabalon"].includes(new URLSearchParams(location.search).get("embalse")))location.replace("clasico.html"+location.search+location.hash)</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#293346">
   <meta name="description" content="Atlas gratuito de embalses. Explora sus orillas observadas por satélite y consulta el histórico de llenado.">
-  <title>V20 · Embalse Atlas · Atlas gratuito de embalses</title>
+  <title>V22 · Embalse Atlas · Atlas gratuito de embalses</title>
   <link rel="canonical" href="https://alvarosanchez91.github.io/EmbalseAtlas/">
   <link rel="icon" href="assets/embalse-atlas.svg">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
@@ -99,6 +99,33 @@ main .nav17{overflow:visible;z-index:3}
 #tip20{font-size:11px;color:#215462;text-align:center;margin-top:3px}
 
 @media(max-height:700px){#tip20{display:none}}
+</style><style>#levels17 [hidden]{display:none!important}
+#mapSection #views21{background:#edf1f5;border-radius:11px;gap:2px;padding:3px;margin-bottom:6px}
+#mapSection #views21 button{min-width:0;font:650 12px system-ui;flex:1;padding:5px 1px;min-height:31px}
+#views21 button[aria-pressed=true]{color:white;background:#25364c}
+#simulation21 #amount21{font-size:21px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+#simulation21 #now21{color:#155a89;background:#e2eff7;font-size:12px}
+#simulation21 #play21{background:#ffab6d;font-size:15px;width:36px}
+#rail21{position:relative;padding:6px 0 1px}
+#ticks21{position:absolute;inset:0 9px;pointer-events:none}
+#ticks21>*{position:absolute;top:6px;height:6px;width:2px;background:#8192a5}
+#ticks21 b{top:2px;background:none;border:5px solid transparent;border-top:8px solid #155a89;transform:translateX(-4px);z-index:2}
+#simulation21 #fill21{position:relative;accent-color:#e96e19;min-height:30px}
+#simulation21 #note21{font-size:11px;text-align:center;color:#43546b}
+#simulation21 .row17:last-child button{min-height:30px;white-space:nowrap;font-size:11px;padding:4px 6px}
+#levels17 .row17{gap:4px}
+#mapSection #dock17 #levels17 button{touch-action:manipulation}
+#mapSection:has(#atlas17[data-mode=levels]) #windKey{display:none}
+@media(max-width:365px),(max-height:700px){#simulation21 #amount21{font-size:16px}#simulation21 #now21{font-size:11px;padding:3px}#simulation21 #note21{font-size:10px}}
+</style><style>
+#strip22{display:flex;align-items:center;padding:3px 1px 5px;gap:7px;cursor:pointer;font-size:12px;font-weight:650;min-height:33px;color:#243449}
+#strip22 input{appearance:none;display:block;margin:0;padding:0;min-height:0;width:34px;height:20px;flex-shrink:0;border:0;border-radius:20px;background:#a5adb7;cursor:pointer}
+#strip22 input:checked{background:#087e89}
+#strip22 input:before{content:'';display:block;width:14px;height:14px;border-radius:50%;margin:3px;background:white;box-shadow:0 1px 3px #0002}
+#strip22 input:checked:before{transform:translateX(14px)}
+#message22{margin-left:auto;color:#536578;font-weight:500;font-size:11px;text-align:right}
+#mapSection #levels17 #views21{margin-bottom:1px}
+@media(max-height:700px),(max-width:350px){#strip22{font-size:11px;gap:4px}#message22{font-size:10px}}
 </style></head>
 <body>
   <header class="topbar">
@@ -218,11 +245,24 @@ main .nav17{overflow:visible;z-index:3}
       <div id="details17"></div><div id="tip20"></div>
     </div>
     <div id="levels17">
+ <div class="row17" id="views21">
+  <button id="tabSim21" aria-pressed="true">Simular</button>
+  <button id="tabPhoto21" aria-pressed="false">Fotos</button>
+  <button id="history21">Histórico ↗</button>
+ </div>
+ <div id="simulation21">
+ <label id="strip22"><input type="checkbox" id="old22" checked><span>Mapa antiguo al vaciar</span><small id="message22" role="status"></small></label>
+  <div class="row17"><strong id="amount21"></strong><button id="now21" title="Volver al último llenado registrado"></button><button id="play21" aria-label="Reproducir llenado">▶</button></div>
+  <div id="rail21"><div id="ticks21"></div><input id="fill21" aria-label="Llenado simulado" type="range" min="0" max="100" step="0.1"></div>
+  <div class="row17"><button id="empty21">0 %</button><small id="note21"></small><button id="full21">100 %</button></div>
+ </div>
+ <div id="photos21" hidden>
+
       <div class="row17"><button id="prev17" aria-label="Anterior">‹</button><strong id="label17"></strong><button id="next17" aria-label="Siguiente">›</button><button id="play17" aria-label="Reproducir fotos">▶</button></div>
       <input type="range" id="range17" min="0" step="1" aria-label="Nivel de la fotografía">
-      <div class="row17"><button id="series17">Ver histórico</button><button id="reset17">Nivel reciente</button><button id="use17">Simular pesca</button></div>
+      <div class="row17"><button id="series17" hidden>Ver histórico</button><button id="reset17">Nivel reciente</button><button id="use17">Simular pesca</button></div>
     </div>
-    <div id="status17" role="status"></div>
+    </div><div id="status17" role="status"></div>
   </div>
 </div>
 
@@ -484,7 +524,7 @@ function back(force = false) {
   if (isHistorical(value)) {
     const owner = value === 'selected' ? r : mapBase();
     const o = owner.items[value === 'selected' ? i : 0];
-    baseLayer = L.imageOverlay(value==='mtn'?new URL('assets/atlas18/'+r.id+'/historico.jpg',location.href).href:o.src, boundsOf(o.bbox), {
+    baseLayer = L.imageOverlay(value==='mtn'?new URL('assets/atlas18/'+r.id+'/historico.jpg',document.baseURI).href:o.src, boundsOf(o.bbox), {
       attribution: '© Unión Europea / <a href="https://browser.dataspace.copernicus.eu/" target="_blank" rel="noopener">Copernicus Sentinel</a>',
       alt: owner.name + ' · ' + o.date, className: 'historic-image'
     }).addTo(atlasMap);
@@ -742,7 +782,7 @@ document.addEventListener('keydown', event => {
 </script>
   <script defer src="assets/vendor/maplibre/maplibre.js"></script>
   <script defer src="assets/vendor/maplibre/ign.js"></script>
-  <script defer src="assets/atlas18/vector.js?v=20"></script>
+  <script defer src="assets/atlas18/vector22.js"></script>
   <script>﻿let recentWater20=null;
 const temp20=x=>x.toFixed(1).replace('.',',')+'°';
 function summary20(){
@@ -2101,7 +2141,7 @@ window.addEventListener('pagehide', stopLocation);
     if (dialog.open) dialog.close();
     closeExplore();
     openPanel(null, false);
-    const destination=DATA[entry.index].id; if(["alcantara","cijara","fresneda-i","fresneda-ii","garcia-de-sola","la-cabezuela","la-serena","orellana","penarroya","puerto-de-vallehermoso","torre-de-abraham","vega-del-jabalon"].includes(destination)){location.assign(new URL("clasico.html?embalse="+encodeURIComponent(publicReservoirId(destination)),location.href));return} choose(entry.index);
+    const destination=DATA[entry.index].id; if(["alcantara","cijara","fresneda-i","fresneda-ii","garcia-de-sola","la-cabezuela","la-serena","orellana","penarroya","puerto-de-vallehermoso","torre-de-abraham","vega-del-jabalon"].includes(destination)){location.assign(new URL("clasico.html?embalse="+encodeURIComponent(publicReservoirId(destination)),document.baseURI));return} choose(entry.index);
     $('openCatalog').focus({preventScroll: true});
   }
 
@@ -2280,8 +2320,8 @@ document.querySelector('.tabs').classList.add('old17');document.querySelector('m
 const modes=['explore','fish','levels','info'];
 nav.innerHTML=['Explorar','Pesca','Niveles','Info'].map((name,k)=>'<button data-tab="'+modes[k]+'"><svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg><span>'+name+'</span></button>').join('');
 const options=['Profundidad relativa','Curvas estimadas','Cauce ajustado','Obras y estructuras · zoom 13+','Flechas de viento'];
-$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Fondo estimado sin sondas · V20 · Obras orientativas © OpenStreetMap y PNOA</small>';
-$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Pesca y profundidad</h3><p>El azul oscuro indica mayor profundidad relativa. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico. No sirven para navegar.</p><p>Pesca compara zonas según la especie y las condiciones. La gráfica orienta sobre horas por luz, temperatura superficial estimada y viento. No predice capturas. Mantén pulsado el agua para ver los motivos.</p><button id="bio17">Alimento y especies</button>');
+$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Fondo estimado sin sondas · V22 · Obras orientativas © OpenStreetMap y PNOA</small>';
+$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Pesca y profundidad</h3><p>En Niveles, Simular conserva el fondo elegido. El azul representa el agua simulada. Al bajar el nivel se descubre el mapa histórico MTN50 del IGN, con alineación aproximada. La línea turquesa es el antiguo cauce estimado. Desactiva «Mapa antiguo al vaciar» para ver el terreno en ocre. El triángulo indica el último llenado registrado. Por debajo de la foto mínima se extrapola el fondo. Por encima de la máxima se mantiene el perímetro conocido. El azul oscuro indica mayor profundidad relativa. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico. No sirven para navegar.</p><p>Pesca compara zonas según la especie y las condiciones. La gráfica orienta sobre horas por luz, temperatura superficial estimada y viento. No predice capturas. Mantén pulsado el agua para ver los motivos.</p><button id="bio17">Alimento y especies</button>');
 $('bio17').onclick=()=>openPanel('fish');
 document.querySelector('.fish-explorer').hidden=true;
 $('contourOpacity').value=40;refreshContours();
@@ -2290,7 +2330,7 @@ const packs=new Map(),layers=L.layerGroup().addTo(map),wind=L.layerGroup().addTo
 const opt=k=>$('opt17'+k).checked;
 const pane=map.createPane('raster17');pane.style.pointerEvents='none';
 const err=()=>{$('status17').textContent='No se pudo preparar esta capa. Vuelve a abrir el embalse.'};
-const load=(id,file)=>{const s=document.createElement('script');s.src=new URL('assets/atlas18/'+id+'/'+file+'.js',location.href);s.onload=()=>s.remove();s.onerror=err;document.head.append(s)};
+const load=(id,file)=>{const s=document.createElement('script');s.src=new URL('assets/atlas18/'+id+'/'+file+'.js',document.baseURI);s.onload=()=>s.remove();s.onerror=err;document.head.append(s)};
 const path=([x,y])=>contourLatLng([x/core.w,y/core.h],core.box);
 function dates(){
  const dt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit'}).format(new Date());
@@ -2339,6 +2379,347 @@ function raster(px,keep){
  const ctx=canvas.getContext('2d',{willReadFrequently:keep});ctx.putImageData(new ImageData(px,core.w,core.h),0,0);
  return {url:canvas.toDataURL(),ctx:keep?ctx:null};
 }
+// Cotas relativas. Calibrar por intervalos de volumen anclados en las fotos.
+function basin21(d,photos){
+ const terrain=Uint8Array.from(atob(d.terrain),c=>c.charCodeAt(0));
+ const deep=Uint8Array.from(atob(d.bottom.values),c=>c.charCodeAt(0));
+ const mean=deep.reduce((a,b)=>a+b,0)/255;
+ const residual=mean?(d.real||d.v)[0]*1e6/(mean*d.px*d.px):0;
+ const levels=photos.map(p=>p.percent);
+ const ids=[],height=[],hist=new Map();
+ let n=0;
+ for(let j=0;j<terrain.length;j++){
+  const z=terrain[j]/6;
+  if(z>d.v.at(-1))continue;
+  const k=d.v.findIndex(h=>h>=z);
+  const h=k===0?-residual*deep[n++]/255:
+   d.hi[k-1]+(d.hi[k]-d.hi[k-1])*(z-d.v[k-1])/(d.v[k]-d.v[k-1]);
+  ids.push(j);height.push(h);
+ }
+ if(n!==deep.length||!ids.length)throw Error('Malla de fondo incompatible');
+ // La codificación original agrupa alturas en escalones. Interpolar con
+ // vecinos conectados sin cambiar de banda entre dos fotos sucesivas.
+ const local=new Float32Array(terrain.length).fill(NaN),mix=local.slice();
+ for(let j=0;j<ids.length;j++)local[ids[j]]=height[j];
+ let src=local,dst=mix;
+ for(let pass=0;pass<4;pass++){
+  for(const k of ids){
+   const h=src[k];let sum=4*h;
+   for(const a of [k-1,k+1,k-d.w,k+d.w]){
+    const z=src[a];sum+=Number.isFinite(z)?z:h;
+   }
+   dst[k]=sum/8;
+  }
+  [src,dst]=[dst,src];
+ }
+ const low=height.reduce((a,b)=>Math.min(a,b),0);
+ for(let j=0;j<ids.length;j++){
+  const k=ids[j],band=d.v.findIndex(v=>terrain[k]<=6*v);
+  const a=band===0?low:d.hi[band-1],b=d.hi[band];
+  const h=height[j],v=src[k];
+  // Limitar las correcciones al lado correspondiente de la orilla.
+  const adjust=v<h?Math.max(a+(h-a)*.15,v):Math.min(b-(b-h)*.15,v);
+  const z=Math.min(b,Math.max(a+Math.min(.0001,(b-a)/2),.3*h+.7*adjust));
+  height[j]=z;hist.set(z,(hist.get(z)||0)+1);
+ }
+ const knots=[...hist.keys()].sort((a,b)=>a-b);
+ const bottom=knots[0],top=d.hi.at(-1);
+ const volumes=[],areas=[];
+ let area=0,volume=0,previous=bottom;
+ for(const h of knots){
+  volume+=area*(h-previous);previous=h;
+  area+=hist.get(h);volumes.push(volume);areas.push(area);
+ }
+ function upper(arr,x){
+  let a=0,b=arr.length;
+  while(a<b){const m=(a+b)>>1;if(arr[m]<=x)a=m+1;else b=m}
+  return Math.max(0,a-1);
+ }
+ const anchor=d.hi.map(h=>{const k=upper(knots,h);return volumes[k]+areas[k]*(h-knots[k])});
+ const pct=[0,...levels],storage=[0,...anchor];
+ function surface(p){
+  if(p<=0)return bottom;
+  if(p>=levels.at(-1)){
+   // Fuera de la última foto no se conoce la expansión lateral.
+   const hm=(d.real||d.v).at(-1)*(p/levels.at(-1)-1);
+   return top+hm*1e6/(area*d.px*d.px);
+  }
+  const i=upper(pct,p);
+  const v=storage[i]+(storage[i+1]-storage[i])*(p-pct[i])/(pct[i+1]-pct[i]);
+  const k=upper(volumes,v);
+  return knots[k]+(v-volumes[k])/areas[k];
+ }
+ return {ids:Int32Array.from(ids),height:Float32Array.from(height),bottom,top,levels,surface};
+}
+function simulation21(d,photos){
+ const basin=basin21(d,photos);
+ const canvas=document.createElement('canvas');
+ canvas.width=d.w;canvas.height=d.h;
+ const ctx=canvas.getContext('2d'),frame=ctx.createImageData(d.w,d.h),rgba=frame.data;
+ const {ids,height,bottom,top}=basin;
+ const mask=new Uint8Array(d.w*d.h);
+ function render(p,base){
+  const water=basin.surface(p);
+  for(let j=0;j<ids.length;j++)mask[ids[j]]=p>0&&height[j]<=water+1e-5?1:0;
+  let wet=0;
+  for(let j=0;j<ids.length;j++){
+   const k=ids[j],a=4*k;
+   if(!mask[k]){
+    const f=Math.min(1,(height[j]-bottom)/(top-bottom||1));
+    rgba[a]=178+60*f;rgba[a+1]=146+71*f;rgba[a+2]=104+65*f;
+    rgba[a+3]=base==='old'?0:base==='topo'?224:190;
+   }else{
+    wet++;
+    if(!mask[k-1]||!mask[k+1]||!mask[k-d.w]||!mask[k+d.w]){
+     rgba[a]=0;rgba[a+1]=93;rgba[a+2]=115;rgba[a+3]=255;
+    }else{
+     const f=Math.sqrt(Math.max(0,(water-height[j])/(water-bottom||1)));
+     rgba[a]=98-85*f;rgba[a+1]=223-182*f;rgba[a+2]=228-139*f;rgba[a+3]=226;
+    }
+   }
+  }
+  ctx.putImageData(frame,0,0);
+  canvas.dataset.wet=wet;
+ }
+ return {canvas,render,wet:mask,...basin};
+}
+// El modelo y el MTN tienen la misma extensión Mercator y distinta resolución.
+const toggle22=$('old22'),status22=$('message22');
+let chart22=null;
+function dispose22(){
+ chart22?.script?.remove();
+ chart22=null;
+}
+function legend22(){
+ status22.textContent=!toggle22.checked?'Fondo ocre':activeBackground==='mtn'?'IGN · MTN50':
+  chart22?.failed?'Sin mapa · ocre':chart22?.photo?'© IGN · MTN50':'Cargando IGN…';
+}
+function prepare22(){
+ if(!active21()||!core)return;
+ legend22();
+ if(!toggle22.checked||activeBackground==='mtn'||chart22)return;
+ const record=chart22={};
+ const fail=()=>{
+  if(record!==chart22)return;
+  record.failed=true;legend22();
+ };
+ const img=new Image();
+ img.onerror=fail;
+ img.onload=()=>{
+  if(record!==chart22)return;
+  if(img.naturalWidth*core.h!==img.naturalHeight*core.w){fail();return}
+  record.photo=img;
+  if(active21()&&toggle22.checked)paint17();
+ };
+ if(location.protocol==='file:'){
+  // En vista local, evitar que file:// invalide la textura WebGL.
+  const s=record.script=document.createElement('script');
+  s.src=new URL(owner.id+'-mtn.js',location.href);
+  s.onerror=fail;
+  s.onload=()=>s.remove();
+  record.receive=data=>{img.src=data};
+  document.head.append(s);
+ }else{
+  img.src=new URL('assets/atlas18/'+owner.id+'/historico.jpg',document.baseURI);
+ }
+}
+window.mapSheet22=(id,data)=>{
+ if(chart22&&owner.id===id)chart22.receive?.(data);
+};
+toggle22.onchange=()=>{
+ if(chart22?.failed)dispose22();
+ paint17();
+};
+function oldMap22(){
+ if(!toggle22.checked||activeBackground==='mtn')return null;
+ return chart22?.photo;
+}
+function composite22(b,photo){
+ if(!photo)return b.canvas;
+ if(!b.old){
+  const sheet=document.createElement('canvas'),cut=document.createElement('canvas');
+  sheet.width=photo.naturalWidth;sheet.height=photo.naturalHeight;
+  cut.width=b.canvas.width;cut.height=b.canvas.height;
+  const ctx=sheet.getContext('2d'),maskCtx=cut.getContext('2d');
+  b.old={sheet,cut,ctx,maskCtx,mask:maskCtx.createImageData(cut.width,cut.height)};
+ }
+ const {sheet,cut,ctx,maskCtx,mask}=b.old;
+ for(const k of b.ids)mask.data[4*k+3]=b.wet[k]?0:255;
+ maskCtx.putImageData(mask,0,0);
+ ctx.globalCompositeOperation='copy';
+ ctx.drawImage(photo,0,0);
+ ctx.globalCompositeOperation='destination-in';
+ ctx.drawImage(cut,0,0,sheet.width,sheet.height);
+ ctx.globalCompositeOperation='source-over';
+ ctx.drawImage(b.canvas,0,0,sheet.width,sheet.height);
+ sheet.dataset.wet=b.canvas.dataset.wet;
+ sheet.dataset.map='mtn';
+ return sheet;
+}
+const detailPane22=map.createPane('dryMtn22');
+detailPane22.style.zIndex=428;
+detailPane22.style.pointerEvents='none';
+let detail22=null;
+const DryTiles22=L.TileLayer.WMS.extend({
+ initialize(url,options){
+  L.TileLayer.WMS.prototype.initialize.call(this,url,options);
+  this.sheets=new Map();
+  this.on('tileunload',event=>this.sheets.delete(event.tile));
+ },
+ createTile(coords,done){
+  const tile=document.createElement('canvas'),size=this.getTileSize();
+  tile.width=size.x;tile.height=size.y;
+  const photo=new Image();
+  const bounds=boundsOf(core.box);
+  const nw=map.project(bounds.getNorthWest(),coords.z);
+  const se=map.project(bounds.getSouthEast(),coords.z);
+  const offset=[nw.x-coords.x*size.x,nw.y-coords.y*size.y,se.x-nw.x,se.y-nw.y];
+  const entry={tile,photo,offset,context:tile.getContext('2d')};
+  this.sheets.set(tile,entry);
+  photo.onload=()=>{
+   if(!this.sheets.has(tile))return;
+   this.drawSheet(entry);
+   done(null,tile);
+  };
+  photo.onerror=()=>{
+   if(this.sheets.has(tile))done(new Error('Tesela MTN no disponible'),tile);
+  };
+  photo.src=this.getTileUrl(coords);
+  return tile;
+ },
+ drawSheet({tile,photo,offset,context}){
+  if(!photo.naturalWidth||!basin?.old?.cut)return;
+  context.globalCompositeOperation='copy';
+  context.drawImage(photo,0,0,tile.width,tile.height);
+  // destination-in necesita cubrir también el espacio fuera de la malla.
+  const mask=this.maskTile??=Object.assign(document.createElement('canvas'),{width:tile.width,height:tile.height});
+  const maskContext=mask.getContext('2d');
+  maskContext.clearRect(0,0,mask.width,mask.height);
+  maskContext.drawImage(basin.old.cut,...offset);
+  context.globalCompositeOperation='destination-in';
+  context.drawImage(mask,0,0);
+  tile.dataset.detail='mtn';
+ },
+ redrawSheets(){
+  for(const entry of this.sheets.values())this.drawSheet(entry);
+ }
+});
+function clearDetail22(){
+ if(!detail22)return;
+ detail22.remove();
+ detail22=null;
+}
+function updateDetail22(){
+ const show=active21()&&toggle22.checked&&activeBackground!=='mtn'&&basin?.old?.cut;
+ if(!show){clearDetail22();return}
+ if(!detail22){
+  detail22=new DryTiles22('https://www.ign.es/wms/primera-edicion-mtn',{
+   layers:'MTN50',format:'image/jpeg',version:'1.1.1',tileSize:512,
+   minZoom:13,maxNativeZoom:16,maxZoom:20,updateWhenIdle:true,keepBuffer:1,
+   bounds:boundsOf(core.box),pane:'dryMtn22',attribution:'© IGN MTN50'
+  }).addTo(map);
+ }
+ detail22.redrawSheets();
+}
+
+
+let basin=null,simPage=true,anim21=0,touched21=false,draw21=0;
+const active21=()=>mode==='levels'&&simPage;
+const meter=$('fill21'),fmt21=p=>Number(p).toLocaleString('es-ES',{maximumFractionDigits:1})+' %';
+const actual21=()=>Number.isFinite(recentWater20)?recentWater20:null;
+function marks21(){
+ const current=actual21();
+ $('now21').disabled=current===null;
+ $('now21').textContent=current===null?'Sin registro':'Último · '+fmt21(current);
+ $('ticks21').innerHTML=r.items.map(o=>'<i style="left:'+o.percent+'%"></i>').join('')+(current===null?'':'<b style="left:'+Math.min(100,current)+'%"></b>');
+ if(!touched21)meter.value=current??r.items[real]?.percent??0;
+}
+function label21(){
+ const p=+meter.value,lo=r.items[0].percent,hi=r.items.at(-1).percent;
+ $('amount21').textContent=fmt21(p);
+ meter.setAttribute('aria-valuetext',fmt21(p)+' de llenado simulado');
+ $('note21').textContent=!core?'Cargando relieve…':!p?'Vaso vacío · fondo estimado':p<lo-.05?'Fondo estimado por debajo del '+fmt21(lo):p>hi+.05?'Orilla limitada a la mayor foto · '+fmt21(hi):'Orilla interpolada · marcas grises = fotos';
+}
+function render21(){
+ if(!active21()||!core)return;
+ if(!basin)basin=simulation21(core,r.items);
+ prepare22();
+ const photo=oldMap22();
+ basin.render(+meter.value,photo||(activeBackground==='mtn'&&toggle22.checked)?'old':activeBackground);
+ basin.visible=composite22(basin,photo);
+ updateDetail22();
+}
+function move21(){
+ label21();
+ if(!draw21)draw21=requestAnimationFrame(()=>{
+  draw21=0;
+  if(!active21()||!core)return;
+  render21();
+  if(activeBackground==='topo'&&window.atlasVectors?.ready)window.atlasVectors.redraw21();
+ });
+}
+function pause21(){
+ cancelAnimationFrame(anim21);anim21=0;
+ $('play21').textContent='▶';$('play21').setAttribute('aria-label','Reproducir llenado');
+}
+function select21(p){
+ pause21();touched21=true;meter.value=p;move21();
+}
+function tab21(simulate){
+ stop();pause21();simPage=simulate;
+ $('simulation21').hidden=!simulate;$('photos21').hidden=simulate;
+ $('tabSim21').setAttribute('aria-pressed',String(simulate));
+ $('tabPhoto21').setAttribute('aria-pressed',String(!simulate));
+ if(simulate){marks21();label21()}
+}
+$('tabSim21').onclick=()=>{
+ if(simPage)return;
+ map.closePopup();probe=null;
+ select21(r.items[i].percent);tab21(true);
+ $('background').value=previous;back(true);
+};
+$('tabPhoto21').onclick=()=>{
+ if(!simPage)return;
+ const nearest=r.items.reduce((k,v,j)=>Math.abs(v.percent-meter.value)<Math.abs(r.items[k].percent-meter.value)?j:k,0);
+ previous=$('background').value;
+ tab21(false);$('background').value='selected';photo(nearest);
+};
+$('history21').onclick=()=>{pause21();stop();openPanel('history')};
+$('now21').onclick=()=>{if(actual21()!==null){select21(actual21());touched21=false}};
+$('empty21').onclick=()=>select21(0);
+$('full21').onclick=()=>select21(100);
+meter.oninput=()=>select21(meter.value);
+meter.onpointerdown=pause21;
+$('play21').onclick=()=>{
+ if(anim21){pause21();return}
+ touched21=true;
+ const start=performance.now(),from=+meter.value>=100?0:+meter.value;
+ $('play21').textContent='Ⅱ';$('play21').setAttribute('aria-label','Pausar llenado');
+ let lastTime=0;
+ function step(t){
+  if(!active21()){pause21();return}
+  if(t-lastTime>=65){
+   lastTime=t;meter.value=Math.min(100,from+(t-start)/180);move21();
+   if(+meter.value>=100){pause21();return}
+  }
+  anim21=requestAnimationFrame(step);
+ }
+ anim21=requestAnimationFrame(step);
+};
+const Canvas21=L.ImageOverlay.extend({
+ _initImage(){
+  this._image=this._url;
+  this._image.className='leaflet-image-layer leaflet-zoom-hide';
+  this._image.style.pointerEvents='none';
+ }
+});
+function overlay21(gl,vector){
+ render21();
+ const [w,s,e,n]=core.box;
+ if(gl)vector.canvas21(basin.visible,[[w,n],[e,n],[e,s],[w,s]]);
+ else image=new Canvas21(basin.visible,boundsOf(core.box),{pane:'raster17',interactive:false}).addTo(map);
+}
+
 let historical;
 const tiles=map.createPane('mtndetail');tiles.style.zIndex=405;tiles.style.pointerEvents='none';
 const marks=map.createPane('bottom18');marks.style.zIndex=455;marks.style.pointerEvents='none';
@@ -2354,6 +2735,12 @@ window.paint17=()=>{
  pane.style.zIndex=isHistorical(activeBackground)?420:345;
  if(activeBackground==='mtn')$('mapinfo').textContent='MTN50 histórico © IGN · alineación aproximada';
  const gl=activeBackground==='topo'&&vector?.ready;
+ if(!active21())clearDetail22();
+ if(!active21()||!gl)vector?.canvas21?.(null);
+ if(active21()&&core){
+  vector?.setModelRaster?.(null);
+  overlay21(gl,vector);return;
+ }
  if(!src||!gl)vector?.setModelRaster?.(null);
  if(!src||!core)return;
  const [w,s,e,n]=core.box;
@@ -2364,7 +2751,10 @@ function extras(){
  layers.clearLayers();if(!core)return;
  const draw=(pts,color,weight,dashArray)=>L.polyline(pts.map(line=>line.map(path)),{pane:"bottom18",interactive:false,color,weight,dashArray,opacity:.83}).addTo(layers);
  if(opt(1)&&mode!=='levels')for(const lines of core.bottom.lines)draw(lines,'#ffe2a7',1.25,'4 5');
- if(opt(2)||activeBackground==='mtn')draw(core.bottom.axes,'#08d6c6',3);
+ if(opt(2)||(active21()?toggle22.checked:activeBackground==='mtn')){
+  draw(core.bottom.axes,'#135358',3.6);
+  draw(core.bottom.axes,'#08d6c6',2.2);
+ }
  if(opt(3)&&map.getZoom()>=13)for(const item of core.works.items){
   draw([item.path],'#ff8b38',3);
   const symbol={'Puente':'╫','Presa':'▥','Embarcadero':'⚓','Dique':'▰','Muro en tierra':'▦'}[item.kind];
@@ -2411,7 +2801,7 @@ function start(){
  if(!worker||!core)return;
  const days=Array.from({length:17},(_,j)=>new Date(Date.parse(clock[0])+(j-14)*86400000).toISOString().slice(0,10));
  updateWater20(days.map(day=>core.thermal.history[day]));
- worker.postMessage({type:'base',data:core});extras();
+ worker.postMessage({type:'base',data:core});extras();if(active21()){marks21();move21()}
  activateLevel(real);
  const local=owner;
  getForecast(local).then(d=>{
@@ -2454,14 +2844,16 @@ function photo(k){
 }
 function change(next){
  openPanel(null,false);stop();map.closePopup();probe=null;
- if(next==='info'){openPanel('method');return}
+ if(next==='info'){pause21();openPanel('method');return}
  if(next==='fish')fold(false);
- if(mode==='levels'&&next!=='levels'){
+ pause21();
+ if(mode==='levels'&&!simPage&&next!=='levels'){
   $('background').value=previous;back(true);
  }
  if(next==='levels'&&mode!=='levels'){
   previous=$('background').value==='selected'?'topo':$('background').value;
-  $('background').value='selected';photo(level>=0?level:real);
+  touched21=false;tab21(true);
+  if($('background').value==='selected'){$('background').value=previous;back(true)}
  }
  mode=next;box.dataset.mode=next;
  for(const el of nav.children)el.setAttribute('aria-current',String(el.dataset.tab===next));
@@ -2477,7 +2869,7 @@ function change(next){
 }
 nav.onclick=e=>{const el=e.target.closest('button');if(el){if(el.dataset.tab==='fish'&&mode==='levels')sim=false;change(el.dataset.tab===mode&&mode==='fish'?'explore':el.dataset.tab)}};
 
-window.photo17=k=>{change('levels');photo(k)};
+window.photo17=k=>{change('levels');tab21(false);$('background').value='selected';photo(k)};
 $('series17').onclick=()=>{stop();openPanel('history')};
 $('reset17').onclick=()=>{stop();sim=false;photo(real);activateLevel(real);openPanel('level')};
 $('use17').onclick=()=>{sim=i!==real;activateLevel(i);change('fish')};
@@ -2491,7 +2883,8 @@ for(const id of ['date17','recipe17','target17'])$(id).onchange=enqueue;
 const oldBackground=$('background').onchange;
 function leaveLevels(){
  if(mode==='levels'&&$('background').value!=='selected'){
-  previous=$('background').value;change('explore');
+  previous=$('background').value;
+  if(!simPage){tab21(true);paint17()}
  }
 }
 $('background').onchange=()=>{oldBackground();leaveLevels()};
@@ -2506,6 +2899,15 @@ window.probe17=(ll,content)=>{
  share.onclick=async()=>{try{if(navigator.share)await navigator.share({url:link});else{await navigator.clipboard.writeText(link);share.textContent='Enlace copiado'}}catch{prompt('Enlace al punto',link)}};
  const card=document.createElement('div');card.id='p17';card.append(share);content.prepend(card);
  if(!core)return;
+ if(active21()){
+  pause21();
+  const [x,y]=cell(ll),j=basin?.ids?.indexOf(y*core.w+x)??-1;
+  const p=+meter.value,inside=x>=0&&x<core.w&&j>=0;
+  const wet=inside&&p>0&&basin.height[j]<=basin.surface(p)+1e-5;
+  const msg=document.createElement('strong');
+  msg.textContent='Simulación · '+fmt21(p)+' · '+(!inside?'Fuera del vaso conocido':wet?'Agua estimada':'En seco');
+  card.prepend(msg);return;
+ }
  if(mode==='levels'){stop();activateLevel(i);}
  const [x,y]=cell(ll);probe={x,y,card,id:++pointId,share};
  if(!last||waiting){
@@ -2524,7 +2926,7 @@ function explain(m){
 map.on('popupclose',event=>{if(probe&&event.popup.getContent()?.contains?.(probe.card))probe=null});
 function reset17(){
  if(!r)return;
- stop();worker?.terminate();worker=core=last=depth=heat=met=pending=probe=arrows=null;
+ dispose22();pause21();basin=null;touched21=false;stop();worker?.terminate();worker=core=last=depth=heat=met=pending=probe=arrows=null;
  ready=waiting=sim=false;packs.clear();owner=r;level=-1;
  $('date17').selectedIndex=0;clock=dates();box.hidden=false;
  $('range17').max=r.items.length-1;
@@ -2536,7 +2938,7 @@ function reset17(){
   const percent=history[r.id]?.rows?.at(-1)?.[1];
   if(!Number.isFinite(percent))return;
   real=r.items.reduce((k,v,j)=>Math.abs(v.percent-percent)<Math.abs(r.items[k].percent-percent)?j:k,0);
-  if(!sim)activateLevel(real);
+  if(active21()){marks21();move21()} if(!sim)activateLevel(real);
  }).catch(()=>{});
  load(r.id,'motor');load(r.id,'base');
 }
