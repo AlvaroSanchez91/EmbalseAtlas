@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#293346">
   <meta name="description" content="Atlas gratuito de embalses. Explora sus orillas observadas por satélite y consulta el histórico de llenado.">
-  <title>V25 · Embalse Atlas · Atlas gratuito de embalses</title>
+  <title>V26 · Embalse Atlas · Atlas gratuito de embalses</title>
   <link rel="canonical" href="https://alvarosanchez91.github.io/EmbalseAtlas/">
   <link rel="icon" href="assets/embalse-atlas.svg">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
@@ -40,7 +40,9 @@
 #levels17 button{font-size:12px}
 .nav17 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:bold 12px system-ui;border-radius:11px}
 .nav17 button[aria-current=true]{background:#405069;color:#ffb579}
-.nav17 button:nth-child(2){color:#ffb579}
+.nav17 button:is([data-tab=fish],[data-tab=levels]){color:#ffb579}
+main .nav17 button[data-tab=fish]{flex:1.45;white-space:nowrap}
+main .nav17 button span{font-size:clamp(10px,3vw,12px);letter-spacing:-.15px}
 .nav17 svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #extra17{display:grid;gap:10px;margin:12px 0;padding:12px;background:#fff;border-radius:12px}
 #extra17 label{cursor:pointer;display:flex;gap:8px;align-items:center}
@@ -84,8 +86,8 @@
 #time17 #fold18{font-size:20px;line-height:1;background:#ffe4ce}
 #atlas17:not(.compact18) #expand18,.compact18 #time17>:not(#expand18){display:none!important}
 #expand18{width:100%}
-main .nav17 button[data-tab=fish] svg{width:44px;height:44px;box-sizing:border-box;border-radius:50%;background:#ffab6d;color:#203147;padding:9px;margin-top:-17px;box-shadow:0 2px 6px #15243655}
-main .nav17 button[data-tab=fish][aria-current=true] svg{box-shadow:0 0 0 3px #fff}
+main .nav17 button:is([data-tab=fish],[data-tab=levels]) svg{width:44px;height:44px;box-sizing:border-box;border-radius:50%;background:#ffab6d;color:#203147;padding:9px;margin-top:-17px;box-shadow:0 2px 6px #15243655}
+main .nav17 button:is([data-tab=fish],[data-tab=levels])[aria-current=true] svg{box-shadow:0 0 0 3px #fff}
 main .nav17{overflow:visible;z-index:3}
 #mapSection .works18{border-radius:8px;background:#22344b;color:#ffbb83;text-align:center;border:1px solid white;box-shadow:0 1px 5px #0006;font:bold 17px/22px system-ui}
 #mapSection #layerChoices button{width:clamp(35px,calc((100vw - 106px)/5),54px);height:clamp(35px,calc((100vw - 106px)/5),54px)}
@@ -245,7 +247,7 @@ main .nav17{overflow:visible;z-index:3}
       <div id="chart17" aria-hidden="true"></div>
       <input type="range" min="0" max="23" step="1" id="clock17" aria-label="Hora de pesca">
       <div class="row17"><small>00 h</small><button id="best17"></button><small>23 h</small></div>
-      <div id="details17"></div><div id="tip20"></div>
+      <div id="details17"></div><div id="tip20"></div><div style="font-size:10px;text-align:center;color:#536578">Interés estimado según la especie y las condiciones</div>
     </div>
     <div id="levels17">
  <div class="row17" id="views21">
@@ -2362,14 +2364,14 @@ window.addEventListener('pagehide', stopLocation);
 })();
 </script>
   <script>(()=>{
-const box=$('atlas17'),map=atlasMap, paths=['M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17m6-14v17','M2 6l5 4Q16 1 22 12Q16 23 7 14L2 18z M16 11h1','M2 9q3-3 6 0t6 0t7 0 M2 15q3-3 6 0t6 0t7 0 M2 20q3-3 6 0t6 0t7 0 M12 2v4','M12 11v6M12 7v1 M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0'];
+const box=$('atlas17'),map=atlasMap, paths=['M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17m6-14v17','M1 9l5 4Q14 5 21 15Q14 24 6 17L1 21z M15 14h.6 M16 5a4 4 0 1 1 8 0a4 4 0 1 1-8 0 M20 3.8v2.4M18.8 5h2.4','M2 9q3-3 6 0t6 0t7 0 M2 15q3-3 6 0t6 0t7 0 M2 20q3-3 6 0t6 0t7 0 M12 2v4','M12 11v6M12 7v1 M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0'];
 const nav=document.createElement('nav');nav.className='tabs nav17';nav.setAttribute('aria-label','Modos del mapa');
 document.querySelector('.tabs').classList.add('old17');document.querySelector('main').append(nav);
 const modes=['explore','fish','levels','info'];
-nav.innerHTML=['Explorar','Pesca','Niveles','Info'].map((name,k)=>'<button data-tab="'+modes[k]+'"><svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg><span>'+name+'</span></button>').join('');
+nav.innerHTML=['Explorar','Dónde pescar','Niveles','Info'].map((name,k)=>'<button data-tab="'+modes[k]+'"><svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg><span>'+name+'</span></button>').join('');
 const options=['Profundidad relativa','Curvas estimadas','Cauce ajustado','Obras y estructuras · zoom 13+','Flechas de viento'];
-$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Fondo estimado sin sondas · V25 · Obras orientativas © OpenStreetMap y PNOA</small>';
-$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Pesca y profundidad</h3><p>En Niveles, Simular conserva el fondo elegido. El azul representa el agua simulada. Al bajar el nivel se descubre el mapa histórico MTN50 del IGN, con alineación aproximada. La línea turquesa es el antiguo cauce estimado. Desactiva «Mapa antiguo al vaciar» para ver el terreno en ocre. El triángulo indica el último llenado registrado. Por debajo de la foto mínima se extrapola el fondo. Por encima de la máxima se mantiene el perímetro conocido. El azul oscuro indica mayor profundidad relativa. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico. No sirven para navegar.</p><p>Pesca compara zonas según la especie y las condiciones. La gráfica orienta sobre horas por luz, temperatura superficial estimada y viento. No predice capturas. Mantén pulsado el agua para ver los motivos.</p><button id="bio17">Alimento y especies</button>');
+$('extra17').innerHTML=options.map((name,k)=>'<label><input id="opt17'+k+'" type="checkbox" '+(k<2||k>=3?'checked':'')+'>'+name+'</label>').join('')+'<small>Fondo estimado sin sondas · V26 · Obras orientativas © OpenStreetMap y PNOA</small>';
+$('methodSection').insertAdjacentHTML('afterbegin','<h3>Embalse Atlas · Pesca y profundidad</h3><p>En Niveles, Simular conserva el fondo elegido. El azul representa el agua simulada. Al bajar el nivel se descubre el mapa histórico MTN50 del IGN, con alineación aproximada. La línea turquesa es el antiguo cauce estimado. Desactiva «Mapa antiguo al vaciar» para ver el terreno en ocre. El triángulo indica el último llenado registrado. Por debajo de la foto mínima se extrapola el fondo. Por encima de la máxima se mantiene el perímetro conocido. El azul oscuro indica mayor profundidad relativa. Las líneas discontinuas extrapolan el fondo bajo la orilla mínima con apoyo del mapa histórico. No sirven para navegar.</p><p>«Dónde pescar» compara zonas según la especie y las condiciones. La gráfica orienta sobre horas por luz, temperatura superficial estimada y viento. No predice capturas. Mantén pulsado el agua para ver los motivos.</p><button id="bio17">Alimento y especies</button>');
 $('bio17').onclick=()=>openPanel('fish');
 document.querySelector('.fish-explorer').hidden=true;
 $('contourOpacity').value=40;refreshContours();
