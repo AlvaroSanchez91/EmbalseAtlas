@@ -78,7 +78,11 @@ const fishingPilots = new Set(DATA.filter(owner =>
   let automatic=true;
   try {automatic=localStorage.getItem('atlasWind')!=='off';} catch {}
 
+  let drawGrid25;
+  atlasMap.on('moveend',()=>drawGrid25?.());
+  document.addEventListener('waterready25',()=>drawGrid25?.());
   function clearLayer() {
+    drawGrid25=null;
     layer.clearLayers();
     button.dataset.windActive='false';
     if (window.windRaster) {
@@ -129,7 +133,7 @@ const fishingPilots = new Set(DATA.filter(owner =>
     pane.style.zIndex=isHistorical(activeBackground) ? 440 : 365;
   }
 
-  function paint(item,angle,showLegend) {
+  function paint(item,angle,showLegend,stats) {
     const bbox=item.contour.bbox || item.bbox;
     const bounds=boundsOf(bbox);
     const nw=L.CRS.EPSG3857.project(bounds.getNorthWest());
@@ -166,24 +170,48 @@ const fishingPilots = new Set(DATA.filter(owner =>
       previous=grade;
     }
     if (groups.some(paths=>paths.length)) addWaterGlow(shores,width,height,bounds,groups);
-    const arrows=[];
-    const separation=Math.max(width,height)/5;
-    for (const {arrow} of edges) {
-      if (!arrow || arrows.some(point=>Math.hypot(point[0]-arrow[0],point[1]-arrow[1])<separation)) continue;
-      arrows.push(arrow);
-      const glyph=document.createElement('span');
-      const movingArrow=document.createElement('i');
-      movingArrow.textContent='↑';
-      glyph.append(movingArrow);
-      glyph.style.transform='rotate('+angle+'deg)';
-      L.marker(contourLatLng([arrow[0]/width,arrow[1]/height],bbox),{
-        pane:'exposureArrows', interactive:false, keyboard:false,
-        icon:L.divIcon({className:'wind-arrow-on-map',html:glyph,iconSize:[24,24]})
-      }).addTo(layer);
-      if (arrows.length>=5) break;
+    const mask=new Path2D(),ctx=document.createElement('canvas').getContext('2d');
+    for(const ring of shores){
+      const [x,y]=ring[0],[u,v]=ring.at(-1);
+      if(Math.hypot((u-x)*width,(v-y)*height)>100)continue;
+      mask.moveTo(x*4096,y*4096);
+      for(const [a,b] of ring)mask.lineTo(a*4096,b*4096);
+      mask.closePath();
     }
+    const arrows=L.layerGroup().addTo(layer);
+    drawGrid25=()=>{
+      arrows.clearLayers();
+      const p=atlasMap.latLngToContainerPoint(bounds.getNorthWest()),q=atlasMap.latLngToContainerPoint(bounds.getSouthEast());
+      const size=atlasMap.getSize(),step=Math.max(42,Math.min(76,45+(atlasMap.getZoom()-11)*5,Math.sqrt(size.x*size.y/100)+23));
+      const len=Math.min(32,13+stats.mean*.83),opacity=.45+.55*stats.persistence;
+      const html='<svg width="36" height="36" style="opacity:'+opacity+';filter:drop-shadow(0 1px 2px #142130);transform:rotate('+angle+'deg)"><path d="M18 '+(18+len/2)+'V'+(18-len/2)+'l-4 5m4-5 4 5" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/></svg>';
+      const icon=L.divIcon({className:'windGrid25',html,iconSize:[36,36]});
+      ctx.canvas.width=size.x;ctx.canvas.height=size.y;
+      ctx.setTransform((q.x-p.x)/4096,0,0,(q.y-p.y)/4096,p.x,p.y);
+      const water=window.waterMask25?.(r,item);
+      if(water){
+        const area=boundsOf(water.box),nw=atlasMap.latLngToContainerPoint(area.getNorthWest()),se=atlasMap.latLngToContainerPoint(area.getSouthEast());
+        ctx.resetTransform();ctx.drawImage(water.img,nw.x,nw.y,se.x-nw.x,se.y-nw.y);
+      }else ctx.fill(mask,'evenodd');
+      if(!size.x||!size.y)return;
+      const pixels=ctx.getImageData(0,0,size.x,size.y).data,placed=[];
+      for(let x=step/2;x<size.x;x+=step)for(let y=step/2;y<size.y;y+=step){
+        let bx,by,best=Infinity;
+        const radius=Math.ceil(step*.5);
+        for(let u=Math.max(0,Math.floor(x)-radius);u<Math.min(size.x,x+radius);u+=2){
+          for(let v=Math.max(0,Math.floor(y)-radius);v<Math.min(size.y,y+radius);v+=2){
+            const score=(u-x)**2+(v-y)**2;
+            if(score<best&&pixels[(v*size.x+u)*4+3]>170){bx=u;by=v;best=score}
+          }
+        }
+        if(bx===undefined||placed.some(([u,v])=>(bx-u)**2+(by-v)**2<(step*.8)**2))continue;
+        placed.push([bx,by]);
+        L.marker(atlasMap.containerPointToLatLng([bx,by]),{pane:'exposureArrows',icon,interactive:false,keyboard:false}).addTo(arrows);
+      }
+    };
+    drawGrid25();
     $('windKey').hidden=!showLegend;
-    button.dataset.windActive=String(Boolean(window.windRaster || arrows.length));
+    button.dataset.windActive=String(Boolean(window.windRaster || arrows.getLayers().length));
   }
 
   function renderButton(stats) {
@@ -219,7 +247,7 @@ const fishingPilots = new Set(DATA.filter(owner =>
       const item=r.items.filter(o=>Number.isFinite(o.percent) && o.contour?.lines.length)
         .sort((a,b)=>Math.abs(a.percent-percent)-Math.abs(b.percent-percent))[0];
       if (!item || !Number.isFinite(percent)) throw new Error('Sin volumen');
-      paint(item,stats.angle,manual);
+      paint(item,stats.angle,manual,stats);
       info.textContent='Hacia el '+compassName(stats.angle)+' · constancia '+Math.round(100*stats.persistence)+' %';
       info.append(document.createElement('br'),'Orilla ≈ '+item.label+' % · '+date.split('-').reverse().join('/'));
     } catch {

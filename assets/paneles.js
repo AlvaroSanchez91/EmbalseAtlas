@@ -67,7 +67,24 @@ function loadHistory() {
     historyRequest = new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = 'assets/historicos.js';
-      script.onload = () => resolve(window.ATLAS_HISTORY || {});
+      script.onload = async () => {
+        const base=window.ATLAS_HISTORY||{};
+        try{
+          if(location.hostname==='alvarosanchez91.github.io'){
+            const res=await fetch('https://raw.githubusercontent.com/AlvaroSanchez91/EmbalseAtlas/main/assets/historicos.js',{signal:AbortSignal.timeout(3500)});
+            if(!res.ok)throw Error();
+            const updates=JSON.parse((await res.text()).split('=').slice(1).join('=').trim().replace(/;$/,''));
+            for(const id of Object.keys(base)){
+              const data=updates[id],rows=data?.rows,old=base[id].rows;
+              if(Array.isArray(rows)&&rows.length>old.length&&rows[old.length-1]?.[0]===old.at(-1)[0]&&rows.slice(old.length).every(([d,v],j)=>d>rows[old.length+j-1][0]&&Number.isFinite(v))){
+                old.push(...rows.slice(old.length));
+                base[id].latestVolume=data.latestVolume;
+              }
+            }
+          }
+        }catch{}
+        resolve(base);
+      };
       script.onerror = () => {
         script.remove();
         historyRequest = null;
